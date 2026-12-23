@@ -1,0 +1,36 @@
+[workspace]
+members = ["crates/axc-decision-engine", "crates/axc-decision-engine-python", "crates/axc-decision-engine-wasm"]
+resolver = "2"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/axclogo/AxcDecisionEngine"
+
+[workspace.dependencies]
+axc-decision-engine = { path = "crates/axc-decision-engine" }
+axc-eval = { path = "../AxcEval/crates/axc-eval" }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = { version = "1.0.145", features = ["preserve_order", "arbitrary_precision"] }
+sha2 = "0.10.9"
+regex = "1.12.2"
+ryu = "1.0.20"
+chrono = { version = "0.4.42", default-features = false, features = ["std"] }
+chrono-tz = "0.10"
+cel-interpreter = "0.10"
+cel-parser = "0.10.1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "z"
+panic = "unwind"
+strip = true
+
+[profile.release.package.axc-decision-engine-wasm]
+strip = false
+
+[profile.release.package.axc-decision-engine-python]
+strip = false

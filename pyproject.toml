@@ -1,0 +1,16 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "axc-decision-engine"
+dynamic = ["version"]
+description = "Deterministic decision engine with CEL variables, trends and external plugin plans"
+requires-python = ">=3.9"
+license = "MIT"
+
+[tool.maturin]
+manifest-path = "crates/axc-decision-engine-python/Cargo.toml"
+module-name = "axc_decision_engine"
+features = ["pyo3/extension-module"]
+bindings = "pyo3"

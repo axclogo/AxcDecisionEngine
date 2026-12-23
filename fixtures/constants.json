@@ -1,0 +1,115 @@
+{
+  "timeUnits": [
+    "second",
+    "minute",
+    "hour",
+    "day",
+    "week",
+    "month",
+    "quarter",
+    "year"
+  ],
+  "windowTypes": [
+    "near",
+    "current",
+    "previous",
+    "unbounded"
+  ],
+  "trendAlgorithms": [
+    "mom",
+    "yoy",
+    "half",
+    "slope",
+    "streak"
+  ],
+  "trendCategories": [
+    "up",
+    "down",
+    "flat",
+    "insufficient"
+  ],
+  "seriesPoints": {
+    "min": 4,
+    "max": 366
+  },
+  "outputTypes": [
+    "string",
+    "number",
+    "boolean",
+    "date",
+    "datetime",
+    "array"
+  ],
+  "limits": {
+    "codeMin": 2,
+    "codeMax": 64,
+    "nameMax": 32,
+    "descriptionMax": 64,
+    "eventCount": [
+      1,
+      10
+    ],
+    "groupByCount": [
+      1,
+      5
+    ],
+    "testCount": [
+      1,
+      20
+    ],
+    "scriptInputs": [
+      1,
+      20
+    ],
+    "expressionLength": 2000,
+    "scriptLength": 20000,
+    "strategyNameMax": 100,
+    "strategyDescriptionMax": 200,
+    "strategyPriority": [
+      1,
+      9999
+    ],
+    "branches": [
+      1,
+      10
+    ],
+    "fieldLength": 64,
+    "timeoutMs": [
+      1,
+      1000
+    ],
+    "near": {
+      "second": 3600,
+      "minute": 1440,
+      "hour": 720,
+      "day": 366,
+      "week": 104,
+      "month": 24,
+      "quarter": 8,
+      "year": 5
+    }
+  },
+  "celReserved": [
+    "true",
+    "false",
+    "null",
+    "in",
+    "as",
+    "break",
+    "const",
+    "continue",
+    "else",
+    "for",
+    "function",
+    "if",
+    "import",
+    "let",
+    "loop",
+    "package",
+    "namespace",
+    "return",
+    "var",
+    "void",
+    "while"
+  ]
+}

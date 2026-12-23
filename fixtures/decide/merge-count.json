@@ -1,0 +1,484 @@
+{
+  "name": "merge-count",
+  "host": {
+    "protocolVersion": 1,
+    "timezone": "Asia/Shanghai",
+    "fields": {
+      "id": {
+        "label": "ID",
+        "dataType": "string"
+      },
+      "user_id": {
+        "label": "User",
+        "dataType": "string"
+      },
+      "region": {
+        "label": "Region",
+        "dataType": "enum",
+        "options": [
+          "CN",
+          "US"
+        ]
+      },
+      "amount": {
+        "label": "Amount",
+        "dataType": "number"
+      },
+      "enabled": {
+        "label": "Enabled",
+        "dataType": "boolean"
+      },
+      "created_at": {
+        "label": "Created",
+        "dataType": "datetime"
+      },
+      "event_date": {
+        "label": "Event date",
+        "dataType": "date"
+      },
+      "item": {
+        "label": "Item",
+        "dataType": "enum",
+        "options": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      "min_score": {
+        "label": "Minimum score",
+        "dataType": "number"
+      },
+      "tags": {
+        "label": "Tags",
+        "dataType": "array"
+      }
+    },
+    "events": {
+      "publish": {
+        "label": "Publish",
+        "fields": [
+          "id",
+          "user_id",
+          "region",
+          "amount",
+          "enabled",
+          "created_at",
+          "event_date",
+          "item",
+          "min_score",
+          "tags"
+        ]
+      },
+      "login": {
+        "label": "Login",
+        "fields": [
+          "id",
+          "user_id",
+          "region",
+          "enabled",
+          "created_at"
+        ]
+      }
+    },
+    "aggregations": {
+      "count": {
+        "label": "Count",
+        "targetTypes": null,
+        "unbounded": false,
+        "output": "number"
+      },
+      "sum": {
+        "label": "Sum",
+        "targetTypes": [
+          "number"
+        ],
+        "unbounded": true,
+        "output": "number"
+      },
+      "distinct": {
+        "label": "Distinct",
+        "targetTypes": [
+          "string",
+          "enum"
+        ],
+        "unbounded": true,
+        "output": "number"
+      },
+      "last": {
+        "label": "Last",
+        "targetTypes": [
+          "string",
+          "enum",
+          "number",
+          "boolean",
+          "date",
+          "datetime"
+        ],
+        "unbounded": true,
+        "output": "target"
+      },
+      "top_n": {
+        "label": "Top N",
+        "targetTypes": [
+          "string",
+          "enum"
+        ],
+        "unbounded": true,
+        "output": "array",
+        "topN": {
+          "min": 1,
+          "max": 10
+        }
+      }
+    },
+    "providers": {
+      "risk_list": {
+        "label": "Risk list",
+        "config": [
+          {
+            "key": "source",
+            "label": "Source",
+            "options": [
+              "manual",
+              "import"
+            ]
+          }
+        ],
+        "outputType": {
+          "type": "string"
+        }
+      },
+      "score_source": {
+        "label": "Score source",
+        "config": [
+          {
+            "key": "source",
+            "label": "Source",
+            "options": [
+              "manual",
+              "import"
+            ]
+          }
+        ],
+        "outputType": {
+          "type": "number"
+        }
+      }
+    },
+    "expression": {
+      "functions": [
+        "size",
+        "int",
+        "double",
+        "string"
+      ],
+      "methods": [
+        "contains",
+        "startsWith",
+        "endsWith",
+        "matches",
+        "size"
+      ]
+    },
+    "channels": [
+      {
+        "id": "fast",
+        "label": "Fast",
+        "lag": {
+          "count": 1,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "hourly",
+        "label": "Hourly",
+        "lag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      },
+      {
+        "id": "daily",
+        "label": "Daily",
+        "lag": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    ],
+    "decisionLevels": [
+      {
+        "id": "REJECT",
+        "label": "Reject"
+      },
+      {
+        "id": "PENDING",
+        "label": "Pending"
+      },
+      {
+        "id": "PASS",
+        "label": "Pass"
+      }
+    ],
+    "labelRule": {
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 32,
+      "maxCount": 10
+    }
+  },
+  "variables": [
+    {
+      "version": 1,
+      "code": "merge_count",
+      "name": "merge_count",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    }
+  ],
+  "set": {
+    "version": 1,
+    "strategies": [
+      {
+        "code": "check_count",
+        "name": "check_count",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 1,
+        "mode": "normal",
+        "condition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "merge_count",
+              "operator": ">=",
+              "value": 5
+            }
+          ]
+        },
+        "plugin": null,
+        "outputs": {
+          "labels": [
+            "MERGE"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "compile",
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "op": "plan",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        }
+      },
+      "expect": {
+        "setVersion": "3ec9a6b68eb4859df17c2a6f20378ef943b095e3bc0fedd14932fbf74c255993",
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "fields": [],
+        "variables": [
+          {
+            "code": "merge_count",
+            "kind": "aggregate",
+            "definitionHash": "144fe8cbe01c4183a7bfccd02edb5a1703dec74afc58503f790ff037e3014188",
+            "maxLag": {
+              "count": 1,
+              "unit": "hour"
+            },
+            "groupKey": {
+              "user_id": "u-1"
+            }
+          }
+        ],
+        "frequency": []
+      }
+    },
+    {
+      "op": "decide",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        },
+        "snapshot": {
+          "fields": {
+            "id": "evt-1",
+            "user_id": "u-1",
+            "region": "CN",
+            "amount": 10,
+            "enabled": true,
+            "created_at": "2026-03-15T10:00:00+08:00",
+            "event_date": "2026-03-15",
+            "item": "a",
+            "min_score": 80,
+            "tags": [
+              "x"
+            ]
+          },
+          "variables": {
+            "merge_count": {
+              "status": "ok",
+              "value": 4,
+              "watermark": "2026-03-15T03:00:00Z",
+              "includesCurrent": false,
+              "definitionHash": "144fe8cbe01c4183a7bfccd02edb5a1703dec74afc58503f790ff037e3014188"
+            }
+          }
+        },
+        "frequencyExecuted": [],
+        "decidedAt": "2026-03-15T04:00:00Z"
+      },
+      "expect": {
+        "status": "done",
+        "result": {
+          "protocolVersion": 1,
+          "setVersion": "3ec9a6b68eb4859df17c2a6f20378ef943b095e3bc0fedd14932fbf74c255993",
+          "eventCode": "publish",
+          "eventId": "evt-1",
+          "decidedAt": "2026-03-15T04:00:00Z",
+          "hit": true,
+          "decision": "PASS",
+          "labels": [
+            "MERGE"
+          ],
+          "incomplete": false,
+          "strategies": [
+            {
+              "code": "check_count",
+              "status": "online",
+              "priority": 1,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": null,
+              "outputs": {
+                "labels": [
+                  "MERGE"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "condition",
+                "report": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "matched",
+                    "rawMatched": true,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "merge_count",
+                        "label": "merge_count",
+                        "dataType": "number",
+                        "operator": ">=",
+                        "valueSource": "value",
+                        "value": 5,
+                        "status": "matched",
+                        "operands": {
+                          "actual": 5.0,
+                          "expected": 5
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": true
+                    }
+                  ]
+                }
+              },
+              "plugin": null
+            }
+          ],
+          "variables": [
+            {
+              "code": "merge_count",
+              "kind": "aggregate",
+              "state": "ok",
+              "reason": null,
+              "value": 5.0,
+              "watermark": "2026-03-15T03:00:00Z",
+              "merged": true
+            }
+          ],
+          "frequencyMarks": []
+        }
+      }
+    }
+  ]
+}

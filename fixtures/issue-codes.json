@@ -1,0 +1,268 @@
+{
+  "type": {
+    "params": [
+      "expected"
+    ]
+  },
+  "required": {
+    "params": []
+  },
+  "unknownKey": {
+    "params": [
+      "key"
+    ]
+  },
+  "tooLong": {
+    "params": [
+      "max"
+    ]
+  },
+  "outOfRange": {
+    "params": [
+      "min",
+      "max"
+    ]
+  },
+  "pattern": {
+    "params": [
+      "rule"
+    ]
+  },
+  "duplicate": {
+    "params": [
+      "value"
+    ]
+  },
+  "unknownKind": {
+    "params": [
+      "kind"
+    ]
+  },
+  "unknownEvent": {
+    "params": [
+      "event"
+    ]
+  },
+  "unknownField": {
+    "params": [
+      "field"
+    ]
+  },
+  "fieldNotShared": {
+    "params": [
+      "field"
+    ]
+  },
+  "unknownAggregation": {
+    "params": [
+      "value"
+    ]
+  },
+  "targetNotAllowed": {
+    "params": []
+  },
+  "targetType": {
+    "params": [
+      "expected"
+    ]
+  },
+  "windowNotAllowed": {
+    "params": [
+      "value"
+    ]
+  },
+  "unknownUnit": {
+    "params": [
+      "value"
+    ]
+  },
+  "seriesPoints": {
+    "params": [
+      "points",
+      "min",
+      "max"
+    ]
+  },
+  "periodOverlap": {
+    "params": []
+  },
+  "trendNeedsNumber": {
+    "params": [
+      "value"
+    ]
+  },
+  "maxLagTooLong": {
+    "params": [
+      "limit"
+    ]
+  },
+  "maxLagNotAllowed": {
+    "params": []
+  },
+  "noChannel": {
+    "params": [
+      "fastest"
+    ]
+  },
+  "unknownProvider": {
+    "params": [
+      "value"
+    ]
+  },
+  "providerConfig": {
+    "params": [
+      "key"
+    ]
+  },
+  "defaultValueType": {
+    "params": [
+      "expected"
+    ]
+  },
+  "expressionSyntax": {
+    "params": [
+      "detail"
+    ]
+  },
+  "unknownReference": {
+    "params": [
+      "name"
+    ]
+  },
+  "scriptEntry": {
+    "params": []
+  },
+  "testsRequired": {
+    "params": []
+  },
+  "reservedWord": {
+    "params": [
+      "value"
+    ]
+  },
+  "reservedPrefix": {
+    "params": [
+      "value"
+    ]
+  },
+  "namePrefixConflict": {
+    "params": [
+      "name",
+      "other"
+    ]
+  },
+  "dependencyCycle": {
+    "params": [
+      "cycle"
+    ]
+  },
+  "duplicateStrategy": {
+    "params": [
+      "value"
+    ]
+  },
+  "modeMismatch": {
+    "params": [
+      "key"
+    ]
+  },
+  "emptyOutputs": {
+    "params": []
+  },
+  "labelInvalid": {
+    "params": [
+      "value"
+    ]
+  },
+  "unknownDecisionLevel": {
+    "params": [
+      "value"
+    ]
+  },
+  "frequencyKeyField": {
+    "params": [
+      "field"
+    ]
+  },
+  "variableNotOnEvent": {
+    "params": [
+      "variable",
+      "field"
+    ]
+  },
+  "empty": {
+    "params": []
+  },
+  "combinator": {
+    "params": []
+  },
+  "tooDeep": {
+    "params": [
+      "max"
+    ]
+  },
+  "negationDisabled": {
+    "params": []
+  },
+  "unknownOperator": {
+    "params": [
+      "operator"
+    ]
+  },
+  "fieldRefRequired": {
+    "params": []
+  },
+  "fieldRefInvalid": {
+    "params": []
+  },
+  "rangeLength": {
+    "params": []
+  },
+  "rangeOrder": {
+    "params": []
+  },
+  "option": {
+    "params": [
+      "value"
+    ]
+  },
+  "date": {
+    "params": []
+  },
+  "datetime": {
+    "params": []
+  },
+  "regex": {
+    "params": []
+  },
+  "outputName": {
+    "params": [
+      "detail"
+    ]
+  },
+  "jsonPath": {
+    "params": [
+      "detail"
+    ]
+  },
+  "inputField": {
+    "params": [
+      "detail"
+    ]
+  },
+  "missingOutput": {
+    "params": [
+      "detail"
+    ]
+  },
+  "requestMismatch": {
+    "params": [
+      "detail"
+    ]
+  },
+  "reservedField": {
+    "params": [
+      "detail"
+    ]
+  }
+}

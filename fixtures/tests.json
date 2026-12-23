@@ -1,0 +1,554 @@
+[
+  {
+    "name": "expression-pass-number-equality",
+    "def": {
+      "version": 1,
+      "code": "test_expr",
+      "name": "test_expr",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "amount / 2.0",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": true,
+        "value": 5
+      }
+    ]
+  },
+  {
+    "name": "expression-missing-input",
+    "def": {
+      "version": 1,
+      "code": "test_expr",
+      "name": "test_expr",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "amount / 2.0",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {},
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "reason": "missingInput",
+        "detail": "amount"
+      }
+    ]
+  },
+  {
+    "name": "expression-runtime-error",
+    "def": {
+      "version": 1,
+      "code": "test_expr",
+      "name": "test_expr",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "amount / 0.0",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 0
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "reason": "runtimeError",
+        "detail": "non-finite CEL double cannot be represented in JSON"
+      }
+    ]
+  },
+  {
+    "name": "expression-type-mismatch",
+    "def": {
+      "version": 1,
+      "code": "test_expr",
+      "name": "test_expr",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "true",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 1
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "reason": "typeMismatch",
+        "detail": "result does not match outputType 'number'"
+      }
+    ]
+  },
+  {
+    "name": "expression-value-mismatch",
+    "def": {
+      "version": 1,
+      "code": "test_expr",
+      "name": "test_expr",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "amount / 2.0",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 6
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "value": 5,
+        "reason": "mismatch"
+      }
+    ]
+  },
+  {
+    "name": "script-pass",
+    "def": {
+      "version": 1,
+      "code": "test_script",
+      "name": "test_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": true,
+        "value": 5
+      }
+    ],
+    "scriptStubs": {
+      "test_script": [
+        {
+          "status": "ok",
+          "value": 5,
+          "elapsedMs": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "script-runtime-error",
+    "def": {
+      "version": 1,
+      "code": "test_script",
+      "name": "test_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "reason": "runtimeError",
+        "detail": "boom"
+      }
+    ],
+    "scriptStubs": {
+      "test_script": [
+        {
+          "status": "error",
+          "error": "boom",
+          "elapsedMs": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "script-timeout",
+    "def": {
+      "version": 1,
+      "code": "test_script",
+      "name": "test_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "reason": "timeout",
+        "detail": "script runtime timed out"
+      }
+    ],
+    "scriptStubs": {
+      "test_script": [
+        {
+          "status": "timeout",
+          "elapsedMs": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "script-type-mismatch",
+    "def": {
+      "version": 1,
+      "code": "test_script",
+      "name": "test_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "reason": "typeMismatch",
+        "detail": "result does not match outputType 'number'"
+      }
+    ],
+    "scriptStubs": {
+      "test_script": [
+        {
+          "status": "ok",
+          "value": "5",
+          "elapsedMs": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "script-value-mismatch",
+    "def": {
+      "version": 1,
+      "code": "test_script",
+      "name": "test_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "value": 6,
+        "reason": "mismatch"
+      }
+    ],
+    "scriptStubs": {
+      "test_script": [
+        {
+          "status": "ok",
+          "value": 6,
+          "elapsedMs": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "script-missing-input",
+    "def": {
+      "version": 1,
+      "code": "test_script",
+      "name": "test_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {},
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "reason": "missingInput",
+        "detail": "amount"
+      }
+    ]
+  },
+  {
+    "name": "script-no-runtime",
+    "def": {
+      "version": 1,
+      "code": "test_script",
+      "name": "test_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": false,
+        "reason": "noScriptRuntime",
+        "detail": "no script runtime supplied"
+      }
+    ]
+  },
+  {
+    "name": "script-stubs-sequential",
+    "def": {
+      "version": 1,
+      "code": "test_script",
+      "name": "test_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          },
+          {
+            "inputs": {
+              "amount": 20
+            },
+            "expected": 10
+          }
+        ]
+      }
+    },
+    "expect": [
+      {
+        "index": 0,
+        "pass": true,
+        "value": 5
+      },
+      {
+        "index": 1,
+        "pass": true,
+        "value": 10
+      }
+    ],
+    "scriptStubs": {
+      "test_script": [
+        {
+          "status": "ok",
+          "value": 5,
+          "elapsedMs": 1
+        },
+        {
+          "status": "ok",
+          "value": 10,
+          "elapsedMs": 2
+        }
+      ]
+    }
+  }
+]

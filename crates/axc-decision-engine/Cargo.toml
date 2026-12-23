@@ -1,0 +1,24 @@
+[package]
+name = "axc-decision-engine"
+description = "Pure deterministic decision engine with typed variables, conditions and externally executed plugins"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+axc-eval.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+regex.workspace = true
+ryu.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+cel-interpreter.workspace = true
+cel-parser.workspace = true
+rquickjs = { version = "0.9", optional = true }
+
+[features]
+default = []
+quickjs = ["dep:rquickjs"]

@@ -1,0 +1,698 @@
+{
+  "name": "dependency-completeness-all-kinds",
+  "variables": [
+    {
+      "version": 1,
+      "code": "all_agg",
+      "name": "all_agg",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": null
+      }
+    },
+    {
+      "version": 1,
+      "code": "all_trend",
+      "name": "all_trend",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "mom",
+        "period": {
+          "count": 1,
+          "unit": "month"
+        },
+        "thresholds": {
+          "up": 1,
+          "down": 1
+        },
+        "minTotal": 0,
+        "maxLag": null
+      }
+    },
+    {
+      "version": 1,
+      "code": "all_lookup",
+      "name": "all_lookup",
+      "description": "",
+      "kind": "lookup",
+      "spec": {
+        "provider": "score_source",
+        "config": {
+          "source": "manual"
+        },
+        "key": "user_id",
+        "onMissing": {
+          "mode": "fail"
+        }
+      }
+    },
+    {
+      "version": 1,
+      "code": "all_expr",
+      "name": "all_expr",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "all_agg + all_trend.value + all_lookup",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "all_agg": 1,
+              "all_trend.value": 1,
+              "all_lookup": 2
+            },
+            "expected": 4
+          }
+        ]
+      }
+    },
+    {
+      "version": 1,
+      "code": "all_script",
+      "name": "all_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "x",
+            "ref": "all_expr"
+          },
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.x + input.amount; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "x": 1,
+              "amount": 2
+            },
+            "expected": 3
+          }
+        ]
+      }
+    }
+  ],
+  "set": {
+    "version": 1,
+    "strategies": [
+      {
+        "code": "normal_all",
+        "name": "normal_all",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 1,
+        "mode": "normal",
+        "condition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "all_script",
+              "operator": ">",
+              "value": 0
+            }
+          ]
+        },
+        "plugin": null,
+        "outputs": {
+          "labels": [
+            "NORMAL_ALL"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      },
+      {
+        "code": "plugin_all",
+        "name": "plugin_all",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 2,
+        "mode": "normal",
+        "condition": null,
+        "plugin": {
+          "version": 1,
+          "plugin": "http",
+          "config": {},
+          "inputs": {
+            "item": "all_script"
+          },
+          "outputs": [
+            {
+              "key": "score",
+              "path": "$.score",
+              "type": "number"
+            }
+          ],
+          "precondition": {
+            "combinator": "and",
+            "not": false,
+            "rules": [
+              {
+                "field": "enabled",
+                "operator": "=",
+                "value": true
+              }
+            ]
+          },
+          "postcondition": {
+            "combinator": "and",
+            "not": false,
+            "rules": [
+              {
+                "field": "plugin.score",
+                "operator": ">=",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "outputs": {
+          "labels": [
+            "PLUGIN_ALL"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": "lazy"
+      },
+      {
+        "code": "branches_all",
+        "name": "branches_all",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 3,
+        "mode": "branches",
+        "condition": null,
+        "plugin": null,
+        "outputs": null,
+        "branches": [
+          {
+            "condition": {
+              "combinator": "and",
+              "not": false,
+              "rules": [
+                {
+                  "field": "all_expr",
+                  "operator": ">",
+                  "value": 0
+                }
+              ]
+            },
+            "outputs": {
+              "labels": [
+                "BRANCH_A"
+              ],
+              "decision": "PASS",
+              "interrupt": false
+            }
+          },
+          {
+            "condition": {
+              "combinator": "and",
+              "not": false,
+              "rules": [
+                {
+                  "field": "all_script",
+                  "operator": ">",
+                  "value": 0
+                }
+              ]
+            },
+            "outputs": {
+              "labels": [
+                "BRANCH_B"
+              ],
+              "decision": "PASS",
+              "interrupt": false
+            }
+          }
+        ],
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      }
+    ]
+  },
+  "dependencyCompleteness": true,
+  "steps": [
+    {
+      "op": "compile",
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "op": "plan",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        }
+      },
+      "expect": {
+        "setVersion": "fbb73d0eab88cbf21bc7a189204c57a39832eca716a6f032eff41841c87a4fba",
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "fields": [
+          "amount",
+          "enabled"
+        ],
+        "variables": [
+          {
+            "code": "all_agg",
+            "kind": "aggregate",
+            "definitionHash": "eac515d8133035de93b431ff33d9c50454fc269c2a8a277311f1976f70cd67b0",
+            "maxLag": null,
+            "groupKey": {
+              "user_id": "u-1"
+            }
+          },
+          {
+            "code": "all_lookup",
+            "kind": "lookup",
+            "provider": "score_source",
+            "config": {
+              "source": "manual"
+            },
+            "keyField": "user_id",
+            "keyValue": "u-1"
+          },
+          {
+            "code": "all_trend",
+            "kind": "trend",
+            "definitionHash": "38d9fbc812ba1cfbdf843f8b5161ace877df2e08e8200af2132e203e276e3ccd",
+            "maxLag": null,
+            "groupKey": {
+              "user_id": "u-1"
+            }
+          }
+        ],
+        "frequency": []
+      }
+    },
+    {
+      "op": "decide",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        },
+        "snapshot": {
+          "fields": {
+            "enabled": false,
+            "amount": 10
+          },
+          "variables": {
+            "all_agg": {
+              "status": "ok",
+              "value": 1,
+              "watermark": "2026-03-15T03:00:00Z",
+              "includesCurrent": false,
+              "definitionHash": "eac515d8133035de93b431ff33d9c50454fc269c2a8a277311f1976f70cd67b0"
+            },
+            "all_trend": {
+              "status": "ok",
+              "current": 1,
+              "previous": 1,
+              "watermark": "2026-03-15T03:00:00Z",
+              "includesCurrent": false,
+              "definitionHash": "38d9fbc812ba1cfbdf843f8b5161ace877df2e08e8200af2132e203e276e3ccd"
+            },
+            "all_lookup": {
+              "status": "ok",
+              "value": 2,
+              "definitionHash": "775d1076d4300f382cc2149d629caca93b5b623b8241b099880d15ff504585e4"
+            }
+          }
+        },
+        "frequencyExecuted": [],
+        "decidedAt": "2026-03-15T04:00:00Z"
+      },
+      "scriptStubs": {
+        "all_script": [
+          {
+            "status": "ok",
+            "value": 14,
+            "elapsedMs": 1
+          }
+        ]
+      },
+      "expect": {
+        "status": "done",
+        "result": {
+          "protocolVersion": 1,
+          "setVersion": "fbb73d0eab88cbf21bc7a189204c57a39832eca716a6f032eff41841c87a4fba",
+          "eventCode": "publish",
+          "eventId": "evt-1",
+          "decidedAt": "2026-03-15T04:00:00Z",
+          "hit": true,
+          "decision": "PASS",
+          "labels": [
+            "NORMAL_ALL",
+            "BRANCH_A"
+          ],
+          "incomplete": false,
+          "strategies": [
+            {
+              "code": "normal_all",
+              "status": "online",
+              "priority": 1,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": null,
+              "outputs": {
+                "labels": [
+                  "NORMAL_ALL"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "condition",
+                "report": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "matched",
+                    "rawMatched": true,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "all_script",
+                        "label": "all_script",
+                        "dataType": "number",
+                        "operator": ">",
+                        "valueSource": "value",
+                        "value": 0,
+                        "status": "matched",
+                        "operands": {
+                          "actual": 14.0,
+                          "expected": 0
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": true
+                    }
+                  ]
+                }
+              },
+              "plugin": null
+            },
+            {
+              "code": "plugin_all",
+              "status": "online",
+              "priority": 2,
+              "conclusion": "miss",
+              "reason": null,
+              "branch": null,
+              "outputs": null,
+              "trace": {
+                "type": "plugin",
+                "pre": {
+                  "schemaVersion": 1,
+                  "matched": false,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "notMatched",
+                    "rawMatched": false,
+                    "shortCircuitAt": 0,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "enabled",
+                        "label": "Enabled",
+                        "dataType": "boolean",
+                        "operator": "=",
+                        "valueSource": "value",
+                        "value": true,
+                        "status": "notMatched",
+                        "operands": {
+                          "actual": false,
+                          "expected": true
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": false
+                    }
+                  ]
+                },
+                "post": null
+              },
+              "plugin": {
+                "requestId": null,
+                "called": false,
+                "used": false,
+                "degraded": null
+              }
+            },
+            {
+              "code": "branches_all",
+              "status": "online",
+              "priority": 3,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": 0,
+              "outputs": {
+                "labels": [
+                  "BRANCH_A"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "branches",
+                "reports": [
+                  {
+                    "schemaVersion": 1,
+                    "matched": true,
+                    "trace": {
+                      "kind": "group",
+                      "path": [],
+                      "combinator": "and",
+                      "negated": false,
+                      "status": "matched",
+                      "rawMatched": true,
+                      "children": [
+                        {
+                          "kind": "rule",
+                          "path": [
+                            "rules",
+                            0
+                          ],
+                          "field": "all_expr",
+                          "label": "all_expr",
+                          "dataType": "number",
+                          "operator": ">",
+                          "valueSource": "value",
+                          "value": 0,
+                          "status": "matched",
+                          "operands": {
+                            "actual": 104.0,
+                            "expected": 0
+                          }
+                        }
+                      ]
+                    },
+                    "decisiveRules": [
+                      {
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "matched": true
+                      }
+                    ]
+                  },
+                  {
+                    "schemaVersion": 1,
+                    "trace": {
+                      "kind": "group",
+                      "path": [],
+                      "combinator": "and",
+                      "negated": false,
+                      "status": "skipped",
+                      "reason": "earlierBranchMatched",
+                      "children": [
+                        {
+                          "kind": "rule",
+                          "path": [
+                            "rules",
+                            0
+                          ],
+                          "field": "all_script",
+                          "label": "all_script",
+                          "dataType": "number",
+                          "operator": ">",
+                          "valueSource": "value",
+                          "value": 0,
+                          "status": "skipped",
+                          "reason": "earlierBranchMatched"
+                        }
+                      ]
+                    },
+                    "decisiveRules": []
+                  }
+                ]
+              },
+              "plugin": null
+            }
+          ],
+          "variables": [
+            {
+              "code": "all_agg",
+              "kind": "aggregate",
+              "state": "ok",
+              "reason": null,
+              "value": 2.0,
+              "watermark": "2026-03-15T03:00:00Z",
+              "merged": true
+            },
+            {
+              "code": "all_expr",
+              "kind": "expression",
+              "state": "ok",
+              "reason": null,
+              "value": 104.0,
+              "watermark": null,
+              "merged": null
+            },
+            {
+              "code": "all_lookup",
+              "kind": "lookup",
+              "state": "ok",
+              "reason": null,
+              "value": 2,
+              "watermark": null,
+              "merged": null
+            },
+            {
+              "code": "all_script",
+              "kind": "script",
+              "state": "ok",
+              "reason": null,
+              "value": 14.0,
+              "watermark": null,
+              "merged": null
+            },
+            {
+              "code": "all_trend",
+              "kind": "trend",
+              "state": "ok",
+              "reason": null,
+              "value": {
+                "value": 100.0,
+                "category": "up"
+              },
+              "watermark": "2026-03-15T03:00:00Z",
+              "merged": true
+            }
+          ],
+          "frequencyMarks": []
+        }
+      }
+    }
+  ]
+}

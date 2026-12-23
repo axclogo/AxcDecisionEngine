@@ -1,0 +1,928 @@
+[
+  {
+    "name": "aggregate-dependencies-sorted",
+    "def": {
+      "version": 1,
+      "code": "agg_dep",
+      "name": "agg_dep",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "enabled",
+              "operator": "=",
+              "value": true
+            },
+            {
+              "field": "amount",
+              "operator": ">",
+              "value": 0
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "sum",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "target": "amount"
+      }
+    },
+    "variables": [
+      {
+        "version": 1,
+        "code": "agg_dep",
+        "name": "agg_dep",
+        "description": "",
+        "kind": "aggregate",
+        "spec": {
+          "events": [
+            "publish"
+          ],
+          "precondition": {
+            "combinator": "and",
+            "not": false,
+            "rules": [
+              {
+                "field": "enabled",
+                "operator": "=",
+                "value": true
+              },
+              {
+                "field": "amount",
+                "operator": ">",
+                "value": 0
+              }
+            ]
+          },
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "sum",
+          "window": {
+            "type": "near",
+            "count": 1,
+            "unit": "day"
+          },
+          "maxLag": {
+            "count": 1,
+            "unit": "hour"
+          },
+          "target": "amount"
+        }
+      }
+    ],
+    "expect": {
+      "events": [
+        "publish"
+      ],
+      "fields": [
+        "amount",
+        "enabled",
+        "user_id"
+      ],
+      "variables": []
+    },
+    "definitionHash": "03571f40338d794e17575b3d4a52be10cbdb504aec548da99a91fc72a5c9d8e8",
+    "defaultMaxLag": {
+      "count": 2,
+      "unit": "hour"
+    }
+  },
+  {
+    "name": "trend-dependencies",
+    "def": {
+      "version": 1,
+      "code": "trend_dep",
+      "name": "trend_dep",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": {
+            "combinator": "and",
+            "not": false,
+            "rules": [
+              {
+                "field": "enabled",
+                "operator": "=",
+                "value": true
+              }
+            ]
+          },
+          "groupBy": [
+            "region",
+            "user_id"
+          ],
+          "function": "sum",
+          "target": "amount"
+        },
+        "algorithm": "half",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "range": {
+          "count": 4,
+          "unit": "day"
+        },
+        "interval": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    },
+    "variables": [
+      {
+        "version": 1,
+        "code": "trend_dep",
+        "name": "trend_dep",
+        "description": "",
+        "kind": "trend",
+        "spec": {
+          "scope": {
+            "events": [
+              "publish"
+            ],
+            "precondition": {
+              "combinator": "and",
+              "not": false,
+              "rules": [
+                {
+                  "field": "enabled",
+                  "operator": "=",
+                  "value": true
+                }
+              ]
+            },
+            "groupBy": [
+              "region",
+              "user_id"
+            ],
+            "function": "sum",
+            "target": "amount"
+          },
+          "algorithm": "half",
+          "thresholds": {
+            "up": 10,
+            "down": 10
+          },
+          "minTotal": 0,
+          "maxLag": {
+            "count": 1,
+            "unit": "hour"
+          },
+          "range": {
+            "count": 4,
+            "unit": "day"
+          },
+          "interval": {
+            "count": 1,
+            "unit": "day"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "events": [
+        "publish"
+      ],
+      "fields": [
+        "amount",
+        "enabled",
+        "region",
+        "user_id"
+      ],
+      "variables": []
+    },
+    "definitionHash": "23de77cf5423dacc8fef45af84e27bce8ccc2920226531d98f6d7b27a088c1ff",
+    "defaultMaxLag": {
+      "count": 2,
+      "unit": "hour"
+    }
+  },
+  {
+    "name": "lookup-dependencies",
+    "def": {
+      "version": 1,
+      "code": "lookup_dep",
+      "name": "lookup_dep",
+      "description": "",
+      "kind": "lookup",
+      "spec": {
+        "provider": "risk_list",
+        "config": {
+          "source": "manual"
+        },
+        "key": "user_id",
+        "onMissing": {
+          "mode": "fail"
+        }
+      }
+    },
+    "variables": [
+      {
+        "version": 1,
+        "code": "lookup_dep",
+        "name": "lookup_dep",
+        "description": "",
+        "kind": "lookup",
+        "spec": {
+          "provider": "risk_list",
+          "config": {
+            "source": "manual"
+          },
+          "key": "user_id",
+          "onMissing": {
+            "mode": "fail"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "events": [],
+      "fields": [
+        "user_id"
+      ],
+      "variables": []
+    },
+    "definitionHash": "5826ce8c3f264d703876f6c819e820f23fb10ddb61cbd12fde1118e7cf165ae6"
+  },
+  {
+    "name": "expression-dependencies",
+    "def": {
+      "version": 1,
+      "code": "expr_dep",
+      "name": "expr_dep",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": null,
+        "expression": "trend_dep.value + agg_dep",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "trend_dep.value": 1,
+              "agg_dep": 2
+            },
+            "expected": 3
+          }
+        ]
+      }
+    },
+    "variables": [
+      {
+        "version": 1,
+        "code": "expr_dep",
+        "name": "expr_dep",
+        "description": "",
+        "kind": "expression",
+        "spec": {
+          "event": null,
+          "expression": "trend_dep.value + agg_dep",
+          "outputType": "number",
+          "onError": {
+            "mode": "fail"
+          },
+          "tests": [
+            {
+              "inputs": {
+                "trend_dep.value": 1,
+                "agg_dep": 2
+              },
+              "expected": 3
+            }
+          ]
+        }
+      },
+      {
+        "version": 1,
+        "code": "trend_dep",
+        "name": "trend_dep",
+        "description": "",
+        "kind": "trend",
+        "spec": {
+          "scope": {
+            "events": [
+              "publish"
+            ],
+            "precondition": {
+              "combinator": "and",
+              "not": false,
+              "rules": [
+                {
+                  "field": "enabled",
+                  "operator": "=",
+                  "value": true
+                }
+              ]
+            },
+            "groupBy": [
+              "region",
+              "user_id"
+            ],
+            "function": "sum",
+            "target": "amount"
+          },
+          "algorithm": "half",
+          "thresholds": {
+            "up": 10,
+            "down": 10
+          },
+          "minTotal": 0,
+          "maxLag": {
+            "count": 1,
+            "unit": "hour"
+          },
+          "range": {
+            "count": 4,
+            "unit": "day"
+          },
+          "interval": {
+            "count": 1,
+            "unit": "day"
+          }
+        }
+      },
+      {
+        "version": 1,
+        "code": "agg_dep",
+        "name": "agg_dep",
+        "description": "",
+        "kind": "aggregate",
+        "spec": {
+          "events": [
+            "publish"
+          ],
+          "precondition": {
+            "combinator": "and",
+            "not": false,
+            "rules": [
+              {
+                "field": "enabled",
+                "operator": "=",
+                "value": true
+              },
+              {
+                "field": "amount",
+                "operator": ">",
+                "value": 0
+              }
+            ]
+          },
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "sum",
+          "window": {
+            "type": "near",
+            "count": 1,
+            "unit": "day"
+          },
+          "maxLag": {
+            "count": 1,
+            "unit": "hour"
+          },
+          "target": "amount"
+        }
+      }
+    ],
+    "expect": {
+      "events": [],
+      "fields": [],
+      "variables": [
+        "agg_dep",
+        "trend_dep"
+      ]
+    },
+    "definitionHash": "75176c54c89de95ed4debb91ae52c92721d291a87ef2af1e8aa76f203cb18fab"
+  },
+  {
+    "name": "script-dependencies",
+    "def": {
+      "version": 1,
+      "code": "script_dep",
+      "name": "script_dep",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "trend",
+            "ref": "trend_dep.category"
+          },
+          {
+            "name": "amount",
+            "ref": "amount"
+          },
+          {
+            "name": "count",
+            "ref": "agg_dep"
+          }
+        ],
+        "code": "function run(input) { return 1; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "trend": "up",
+              "amount": 1,
+              "count": 2
+            },
+            "expected": 1
+          }
+        ]
+      }
+    },
+    "variables": [
+      {
+        "version": 1,
+        "code": "script_dep",
+        "name": "script_dep",
+        "description": "",
+        "kind": "script",
+        "spec": {
+          "inputs": [
+            {
+              "name": "trend",
+              "ref": "trend_dep.category"
+            },
+            {
+              "name": "amount",
+              "ref": "amount"
+            },
+            {
+              "name": "count",
+              "ref": "agg_dep"
+            }
+          ],
+          "code": "function run(input) { return 1; }",
+          "outputType": "number",
+          "onError": {
+            "mode": "fail"
+          },
+          "timeoutMs": 100,
+          "tests": [
+            {
+              "inputs": {
+                "trend": "up",
+                "amount": 1,
+                "count": 2
+              },
+              "expected": 1
+            }
+          ]
+        }
+      },
+      {
+        "version": 1,
+        "code": "trend_dep",
+        "name": "trend_dep",
+        "description": "",
+        "kind": "trend",
+        "spec": {
+          "scope": {
+            "events": [
+              "publish"
+            ],
+            "precondition": {
+              "combinator": "and",
+              "not": false,
+              "rules": [
+                {
+                  "field": "enabled",
+                  "operator": "=",
+                  "value": true
+                }
+              ]
+            },
+            "groupBy": [
+              "region",
+              "user_id"
+            ],
+            "function": "sum",
+            "target": "amount"
+          },
+          "algorithm": "half",
+          "thresholds": {
+            "up": 10,
+            "down": 10
+          },
+          "minTotal": 0,
+          "maxLag": {
+            "count": 1,
+            "unit": "hour"
+          },
+          "range": {
+            "count": 4,
+            "unit": "day"
+          },
+          "interval": {
+            "count": 1,
+            "unit": "day"
+          }
+        }
+      },
+      {
+        "version": 1,
+        "code": "agg_dep",
+        "name": "agg_dep",
+        "description": "",
+        "kind": "aggregate",
+        "spec": {
+          "events": [
+            "publish"
+          ],
+          "precondition": {
+            "combinator": "and",
+            "not": false,
+            "rules": [
+              {
+                "field": "enabled",
+                "operator": "=",
+                "value": true
+              },
+              {
+                "field": "amount",
+                "operator": ">",
+                "value": 0
+              }
+            ]
+          },
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "sum",
+          "window": {
+            "type": "near",
+            "count": 1,
+            "unit": "day"
+          },
+          "maxLag": {
+            "count": 1,
+            "unit": "hour"
+          },
+          "target": "amount"
+        }
+      }
+    ],
+    "expect": {
+      "events": [],
+      "fields": [
+        "amount"
+      ],
+      "variables": [
+        "agg_dep",
+        "trend_dep"
+      ]
+    },
+    "definitionHash": "a9c8e43a4e8a9808ce1e69d9db5b2d9fb7e52cd34d7cb2b72b35df1427a6b410"
+  },
+  {
+    "name": "strategy-dependencies",
+    "def": {
+      "version": 1,
+      "code": "expr_dep",
+      "name": "expr_dep",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": null,
+        "expression": "trend_dep.value + agg_dep",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "trend_dep.value": 1,
+              "agg_dep": 2
+            },
+            "expected": 3
+          }
+        ]
+      }
+    },
+    "variables": [
+      {
+        "version": 1,
+        "code": "expr_dep",
+        "name": "expr_dep",
+        "description": "",
+        "kind": "expression",
+        "spec": {
+          "event": null,
+          "expression": "trend_dep.value + agg_dep",
+          "outputType": "number",
+          "onError": {
+            "mode": "fail"
+          },
+          "tests": [
+            {
+              "inputs": {
+                "trend_dep.value": 1,
+                "agg_dep": 2
+              },
+              "expected": 3
+            }
+          ]
+        }
+      },
+      {
+        "version": 1,
+        "code": "trend_dep",
+        "name": "trend_dep",
+        "description": "",
+        "kind": "trend",
+        "spec": {
+          "scope": {
+            "events": [
+              "publish"
+            ],
+            "precondition": {
+              "combinator": "and",
+              "not": false,
+              "rules": [
+                {
+                  "field": "enabled",
+                  "operator": "=",
+                  "value": true
+                }
+              ]
+            },
+            "groupBy": [
+              "region",
+              "user_id"
+            ],
+            "function": "sum",
+            "target": "amount"
+          },
+          "algorithm": "half",
+          "thresholds": {
+            "up": 10,
+            "down": 10
+          },
+          "minTotal": 0,
+          "maxLag": {
+            "count": 1,
+            "unit": "hour"
+          },
+          "range": {
+            "count": 4,
+            "unit": "day"
+          },
+          "interval": {
+            "count": 1,
+            "unit": "day"
+          }
+        }
+      },
+      {
+        "version": 1,
+        "code": "agg_dep",
+        "name": "agg_dep",
+        "description": "",
+        "kind": "aggregate",
+        "spec": {
+          "events": [
+            "publish"
+          ],
+          "precondition": {
+            "combinator": "and",
+            "not": false,
+            "rules": [
+              {
+                "field": "enabled",
+                "operator": "=",
+                "value": true
+              },
+              {
+                "field": "amount",
+                "operator": ">",
+                "value": 0
+              }
+            ]
+          },
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "sum",
+          "window": {
+            "type": "near",
+            "count": 1,
+            "unit": "day"
+          },
+          "maxLag": {
+            "count": 1,
+            "unit": "hour"
+          },
+          "target": "amount"
+        }
+      }
+    ],
+    "expect": {
+      "events": [],
+      "fields": [],
+      "variables": [
+        "agg_dep",
+        "trend_dep"
+      ]
+    },
+    "definitionHash": "75176c54c89de95ed4debb91ae52c92721d291a87ef2af1e8aa76f203cb18fab",
+    "strategy": {
+      "code": "dep_strategy",
+      "name": "Dependency strategy",
+      "description": "",
+      "event": "publish",
+      "status": "online",
+      "priority": 1,
+      "mode": "normal",
+      "condition": {
+        "combinator": "and",
+        "not": false,
+        "rules": [
+          {
+            "field": "trend_dep.value",
+            "operator": ">=",
+            "value": 1
+          },
+          {
+            "field": "amount",
+            "operator": ">",
+            "value": "min_score",
+            "valueSource": "field"
+          }
+        ]
+      },
+      "plugin": null,
+      "outputs": {
+        "labels": [
+          "DEP"
+        ],
+        "decision": "PASS",
+        "interrupt": false
+      },
+      "branches": null,
+      "else": null,
+      "frequency": null,
+      "pluginCall": null
+    },
+    "expectStrategy": {
+      "fields": [
+        "amount",
+        "min_score"
+      ],
+      "variables": [
+        "trend_dep"
+      ]
+    },
+    "catalog": {
+      "eventCode": "publish",
+      "earlierStrategies": [],
+      "expectFields": [
+        "agg_dep",
+        "amount",
+        "created_at",
+        "enabled",
+        "engine.hit_strategies",
+        "event_date",
+        "expr_dep",
+        "id",
+        "item",
+        "min_score",
+        "region",
+        "tags",
+        "trend_dep.category",
+        "trend_dep.value",
+        "user_id"
+      ]
+    }
+  },
+  {
+    "name": "dependency-cycle",
+    "def": {
+      "version": 1,
+      "code": "cycle_a",
+      "name": "cycle_a",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": null,
+        "expression": "cycle_b",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "cycle_b": 1
+            },
+            "expected": 1
+          }
+        ]
+      }
+    },
+    "variables": [
+      {
+        "version": 1,
+        "code": "cycle_a",
+        "name": "cycle_a",
+        "description": "",
+        "kind": "expression",
+        "spec": {
+          "event": null,
+          "expression": "cycle_b",
+          "outputType": "number",
+          "onError": {
+            "mode": "fail"
+          },
+          "tests": [
+            {
+              "inputs": {
+                "cycle_b": 1
+              },
+              "expected": 1
+            }
+          ]
+        }
+      },
+      {
+        "version": 1,
+        "code": "cycle_b",
+        "name": "cycle_b",
+        "description": "",
+        "kind": "expression",
+        "spec": {
+          "event": null,
+          "expression": "cycle_a",
+          "outputType": "number",
+          "onError": {
+            "mode": "fail"
+          },
+          "tests": [
+            {
+              "inputs": {
+                "cycle_a": 1
+              },
+              "expected": 1
+            }
+          ]
+        }
+      }
+    ],
+    "expect": {
+      "events": [],
+      "fields": [],
+      "variables": [
+        "cycle_b"
+      ]
+    },
+    "definitionHash": "0f379b24c2f148af68cc9f78afa55514532c521a5c5ba10492cdb6f84e25a55a",
+    "cycleExpect": [
+      {
+        "code": "dependencyCycle",
+        "path": [
+          "variables",
+          "cycle_a"
+        ],
+        "params": {
+          "cycle": "cycle_a>cycle_b>cycle_a"
+        }
+      }
+    ],
+    "expectError": "definitionsInvalid"
+  }
+]

@@ -1,0 +1,17 @@
+[package]
+name = "axc-decision-engine-python"
+description = "Python bindings for axc-decision-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "axc_decision_engine"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+axc-decision-engine.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+pyo3 = { version = "0.27", features = ["abi3-py39"] }

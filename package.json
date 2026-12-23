@@ -1,0 +1,17 @@
+{
+  "name": "axc-decision-engine-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "schema": "node scripts/schema-smoke.mjs",
+    "types": "tsc --strict --noEmit --moduleResolution node --target ES2020 scripts/types-smoke.ts",
+    "test": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "@axclogo/eval": "^0.6.0"
+  }
+}

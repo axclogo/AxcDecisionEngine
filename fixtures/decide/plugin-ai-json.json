@@ -1,0 +1,525 @@
+{
+  "name": "plugin-ai-json.json",
+  "host": {
+    "protocolVersion": 1,
+    "timezone": "Asia/Shanghai",
+    "fields": {
+      "id": {
+        "label": "ID",
+        "dataType": "string"
+      },
+      "user_id": {
+        "label": "User",
+        "dataType": "string"
+      },
+      "region": {
+        "label": "Region",
+        "dataType": "enum",
+        "options": [
+          "CN",
+          "US"
+        ]
+      },
+      "amount": {
+        "label": "Amount",
+        "dataType": "number"
+      },
+      "enabled": {
+        "label": "Enabled",
+        "dataType": "boolean"
+      },
+      "created_at": {
+        "label": "Created",
+        "dataType": "datetime"
+      },
+      "event_date": {
+        "label": "Event date",
+        "dataType": "date"
+      },
+      "item": {
+        "label": "Item",
+        "dataType": "enum",
+        "options": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      "min_score": {
+        "label": "Minimum score",
+        "dataType": "number"
+      },
+      "tags": {
+        "label": "Tags",
+        "dataType": "array"
+      }
+    },
+    "events": {
+      "publish": {
+        "label": "Publish",
+        "fields": [
+          "id",
+          "user_id",
+          "region",
+          "amount",
+          "enabled",
+          "created_at",
+          "event_date",
+          "item",
+          "min_score",
+          "tags"
+        ]
+      },
+      "login": {
+        "label": "Login",
+        "fields": [
+          "id",
+          "user_id",
+          "region",
+          "enabled",
+          "created_at"
+        ]
+      }
+    },
+    "aggregations": {
+      "count": {
+        "label": "Count",
+        "targetTypes": null,
+        "unbounded": false,
+        "output": "number"
+      },
+      "sum": {
+        "label": "Sum",
+        "targetTypes": [
+          "number"
+        ],
+        "unbounded": true,
+        "output": "number"
+      },
+      "distinct": {
+        "label": "Distinct",
+        "targetTypes": [
+          "string",
+          "enum"
+        ],
+        "unbounded": true,
+        "output": "number"
+      },
+      "last": {
+        "label": "Last",
+        "targetTypes": [
+          "string",
+          "enum",
+          "number",
+          "boolean",
+          "date",
+          "datetime"
+        ],
+        "unbounded": true,
+        "output": "target"
+      },
+      "top_n": {
+        "label": "Top N",
+        "targetTypes": [
+          "string",
+          "enum"
+        ],
+        "unbounded": true,
+        "output": "array",
+        "topN": {
+          "min": 1,
+          "max": 10
+        }
+      }
+    },
+    "providers": {
+      "risk_list": {
+        "label": "Risk list",
+        "config": [
+          {
+            "key": "source",
+            "label": "Source",
+            "options": [
+              "manual",
+              "import"
+            ]
+          }
+        ],
+        "outputType": {
+          "type": "string"
+        }
+      },
+      "score_source": {
+        "label": "Score source",
+        "config": [
+          {
+            "key": "source",
+            "label": "Source",
+            "options": [
+              "manual",
+              "import"
+            ]
+          }
+        ],
+        "outputType": {
+          "type": "number"
+        }
+      }
+    },
+    "expression": {
+      "functions": [
+        "size",
+        "int",
+        "double",
+        "string"
+      ],
+      "methods": [
+        "contains",
+        "startsWith",
+        "endsWith",
+        "matches",
+        "size"
+      ]
+    },
+    "channels": [
+      {
+        "id": "fast",
+        "label": "Fast",
+        "lag": {
+          "count": 1,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "hourly",
+        "label": "Hourly",
+        "lag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      },
+      {
+        "id": "daily",
+        "label": "Daily",
+        "lag": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    ],
+    "decisionLevels": [
+      {
+        "id": "REJECT",
+        "label": "Reject"
+      },
+      {
+        "id": "PENDING",
+        "label": "Pending"
+      },
+      {
+        "id": "PASS",
+        "label": "Pass"
+      }
+    ],
+    "labelRule": {
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 32,
+      "maxCount": 10
+    }
+  },
+  "variables": [],
+  "set": {
+    "version": 1,
+    "strategies": [
+      {
+        "code": "plugin_lazy",
+        "name": "plugin_lazy",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 1,
+        "mode": "normal",
+        "condition": null,
+        "plugin": {
+          "version": 1,
+          "plugin": "ai",
+          "config": {},
+          "inputs": {
+            "item": "id"
+          },
+          "outputs": [
+            {
+              "key": "score",
+              "path": "$.score",
+              "type": "number"
+            }
+          ],
+          "precondition": {
+            "combinator": "and",
+            "not": false,
+            "rules": [
+              {
+                "field": "enabled",
+                "operator": "=",
+                "value": true
+              }
+            ]
+          },
+          "postcondition": {
+            "combinator": "and",
+            "not": false,
+            "rules": [
+              {
+                "field": "plugin.score",
+                "operator": ">=",
+                "value": 60
+              }
+            ]
+          }
+        },
+        "outputs": {
+          "labels": [
+            "PLUGIN"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": "lazy"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "compile",
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "op": "plan",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        }
+      },
+      "expect": {
+        "setVersion": "d824341ad8f7dc25a5f1b88a3ebe1933e4bc1f7de84064feb4cf086edb37655b",
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "fields": [
+          "enabled",
+          "id"
+        ],
+        "variables": [],
+        "frequency": []
+      }
+    },
+    {
+      "op": "decide",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        },
+        "snapshot": {
+          "fields": {
+            "id": "evt-1",
+            "user_id": "u-1",
+            "region": "CN",
+            "amount": 10,
+            "enabled": true,
+            "created_at": "2026-03-15T10:00:00+08:00",
+            "event_date": "2026-03-15",
+            "item": "a",
+            "min_score": 80,
+            "tags": [
+              "x"
+            ]
+          },
+          "variables": {}
+        },
+        "frequencyExecuted": [],
+        "decidedAt": "2026-03-15T04:00:00Z"
+      },
+      "expect": {
+        "status": "paused",
+        "requests": [
+          {
+            "requestId": "plugin_lazy:6bc697bc799c4033696aabee4aec5170d03c7231461e03fa0a96d94f31475f8a",
+            "strategy": "plugin_lazy",
+            "plugin": "ai",
+            "config": {},
+            "input": {
+              "item": "evt-1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "op": "resume",
+      "replies": [
+        {
+          "requestId": "plugin_lazy:6bc697bc799c4033696aabee4aec5170d03c7231461e03fa0a96d94f31475f8a",
+          "status": "ok",
+          "result": "{\"score\":91}"
+        }
+      ],
+      "expect": {
+        "status": "done",
+        "result": {
+          "protocolVersion": 1,
+          "setVersion": "d824341ad8f7dc25a5f1b88a3ebe1933e4bc1f7de84064feb4cf086edb37655b",
+          "eventCode": "publish",
+          "eventId": "evt-1",
+          "decidedAt": "2026-03-15T04:00:00Z",
+          "hit": true,
+          "decision": "PASS",
+          "labels": [
+            "PLUGIN"
+          ],
+          "incomplete": false,
+          "strategies": [
+            {
+              "code": "plugin_lazy",
+              "status": "online",
+              "priority": 1,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": null,
+              "outputs": {
+                "labels": [
+                  "PLUGIN"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "plugin",
+                "pre": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "matched",
+                    "rawMatched": true,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "enabled",
+                        "label": "Enabled",
+                        "dataType": "boolean",
+                        "operator": "=",
+                        "valueSource": "value",
+                        "value": true,
+                        "status": "matched",
+                        "operands": {
+                          "actual": true,
+                          "expected": true
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": true
+                    }
+                  ]
+                },
+                "post": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "matched",
+                    "rawMatched": true,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "plugin.score",
+                        "label": "score",
+                        "dataType": "number",
+                        "operator": ">=",
+                        "valueSource": "value",
+                        "value": 60,
+                        "status": "matched",
+                        "operands": {
+                          "actual": 91,
+                          "expected": 60
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": true
+                    }
+                  ]
+                }
+              },
+              "plugin": {
+                "requestId": "plugin_lazy:6bc697bc799c4033696aabee4aec5170d03c7231461e03fa0a96d94f31475f8a",
+                "called": true,
+                "used": true,
+                "degraded": null
+              }
+            }
+          ],
+          "variables": [],
+          "frequencyMarks": []
+        }
+      }
+    }
+  ]
+}

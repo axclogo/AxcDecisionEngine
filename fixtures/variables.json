@@ -1,0 +1,3403 @@
+[
+  {
+    "name": "valid-aggregate",
+    "def": {
+      "version": 1,
+      "code": "valid_count",
+      "name": "valid_count",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": []
+  },
+  {
+    "name": "valid-trend",
+    "def": {
+      "version": 1,
+      "code": "valid_trend",
+      "name": "valid_trend",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "mom",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        },
+        "period": {
+          "count": 1,
+          "unit": "month"
+        }
+      }
+    },
+    "issues": []
+  },
+  {
+    "name": "valid-lookup",
+    "def": {
+      "version": 1,
+      "code": "valid_lookup",
+      "name": "valid_lookup",
+      "description": "",
+      "kind": "lookup",
+      "spec": {
+        "provider": "risk_list",
+        "config": {
+          "source": "manual"
+        },
+        "key": "user_id",
+        "onMissing": {
+          "mode": "fail"
+        }
+      }
+    },
+    "issues": []
+  },
+  {
+    "name": "valid-expression",
+    "def": {
+      "version": 1,
+      "code": "valid_expression",
+      "name": "valid_expression",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "amount / 2.0",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "issues": []
+  },
+  {
+    "name": "valid-script",
+    "def": {
+      "version": 1,
+      "code": "valid_script",
+      "name": "valid_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "issues": []
+  },
+  {
+    "name": "integer-field-type",
+    "def": {
+      "version": "1",
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "type",
+        "path": [
+          "version"
+        ],
+        "params": {
+          "expected": "integer"
+        }
+      }
+    ]
+  },
+  {
+    "name": "required-name",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "required",
+        "path": [
+          "name"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "unknown-definition-key",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      },
+      "extra": 1
+    },
+    "issues": [
+      {
+        "code": "unknownKey",
+        "path": [
+          "extra"
+        ],
+        "params": {
+          "key": "extra"
+        }
+      }
+    ]
+  },
+  {
+    "name": "name-too-long",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "tooLong",
+        "path": [
+          "name"
+        ],
+        "params": {
+          "max": 32
+        }
+      }
+    ]
+  },
+  {
+    "name": "description-too-long",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "tooLong",
+        "path": [
+          "description"
+        ],
+        "params": {
+          "max": 64
+        }
+      }
+    ]
+  },
+  {
+    "name": "events-empty",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "outOfRange",
+        "path": [
+          "spec",
+          "events"
+        ],
+        "params": {
+          "min": 1,
+          "max": 10
+        }
+      }
+    ]
+  },
+  {
+    "name": "group-by-empty",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "outOfRange",
+        "path": [
+          "spec",
+          "groupBy"
+        ],
+        "params": {
+          "min": 1,
+          "max": 5
+        }
+      }
+    ]
+  },
+  {
+    "name": "code-pattern",
+    "def": {
+      "version": 1,
+      "code": "A_bad",
+      "name": "A_bad",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "pattern",
+        "path": [
+          "code"
+        ],
+        "params": {
+          "rule": "^[a-z][a-z0-9_]{1,63}$"
+        }
+      }
+    ]
+  },
+  {
+    "name": "code-reserved-word",
+    "def": {
+      "version": 1,
+      "code": "if",
+      "name": "if",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "reservedWord",
+        "path": [
+          "code"
+        ],
+        "params": {
+          "value": "if"
+        }
+      }
+    ]
+  },
+  {
+    "name": "code-duplicates-host-field",
+    "def": {
+      "version": 1,
+      "code": "user_id",
+      "name": "user_id",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "duplicate",
+        "path": [
+          "code"
+        ],
+        "params": {
+          "value": "user_id"
+        }
+      }
+    ]
+  },
+  {
+    "name": "code-identical-variable-is-excluded",
+    "def": {
+      "version": 1,
+      "code": "other_count",
+      "name": "other_count",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [],
+    "variables": [
+      {
+        "version": 1,
+        "code": "other_count",
+        "name": "other_count",
+        "description": "",
+        "kind": "aggregate",
+        "spec": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count",
+          "window": {
+            "type": "near",
+            "count": 1,
+            "unit": "day"
+          },
+          "maxLag": {
+            "count": 1,
+            "unit": "hour"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "unknown-kind",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "mystery",
+      "spec": {}
+    },
+    "issues": [
+      {
+        "code": "unknownKind",
+        "path": [
+          "kind"
+        ],
+        "params": {
+          "kind": "mystery"
+        }
+      }
+    ]
+  },
+  {
+    "name": "unknown-event",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "absent"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "unknownEvent",
+        "path": [
+          "spec",
+          "events",
+          0
+        ],
+        "params": {
+          "event": "absent"
+        }
+      }
+    ]
+  },
+  {
+    "name": "unknown-field",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "absent"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "unknownField",
+        "path": [
+          "spec",
+          "groupBy",
+          0
+        ],
+        "params": {
+          "field": "absent"
+        }
+      }
+    ]
+  },
+  {
+    "name": "field-not-shared",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish",
+          "login"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "amount"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "fieldNotShared",
+        "path": [
+          "spec",
+          "groupBy",
+          0
+        ],
+        "params": {
+          "field": "amount"
+        }
+      }
+    ]
+  },
+  {
+    "name": "unknown-aggregation-variable",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "avg",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "unknownAggregation",
+        "path": [
+          "spec",
+          "function"
+        ],
+        "params": {
+          "value": "avg"
+        }
+      }
+    ]
+  },
+  {
+    "name": "target-not-allowed",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "target": "item"
+      }
+    },
+    "issues": [
+      {
+        "code": "targetNotAllowed",
+        "path": [
+          "spec",
+          "target"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "target-type",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "sum",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "target": "item"
+      }
+    },
+    "issues": [
+      {
+        "code": "targetType",
+        "path": [
+          "spec",
+          "target"
+        ],
+        "params": {
+          "expected": "number"
+        }
+      }
+    ]
+  },
+  {
+    "name": "previous-window-unit",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "previous",
+          "count": 1,
+          "unit": "second"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "maxLagNotAllowed",
+        "path": [
+          "spec",
+          "maxLag"
+        ],
+        "params": {}
+      },
+      {
+        "code": "windowNotAllowed",
+        "path": [
+          "spec",
+          "window",
+          "unit"
+        ],
+        "params": {
+          "value": "second"
+        }
+      }
+    ]
+  },
+  {
+    "name": "unknown-unit",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "fortnight"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "unknownUnit",
+        "path": [
+          "spec",
+          "window",
+          "unit"
+        ],
+        "params": {
+          "value": "fortnight"
+        }
+      }
+    ]
+  },
+  {
+    "name": "trend-series-points",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "half",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "range": {
+          "count": 3,
+          "unit": "day"
+        },
+        "interval": {
+          "count": 1,
+          "unit": "year"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "seriesPoints",
+        "path": [
+          "spec",
+          "interval"
+        ],
+        "params": {
+          "points": 0,
+          "min": 4,
+          "max": 366
+        }
+      }
+    ]
+  },
+  {
+    "name": "trend-period-overlap",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "yoy",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        },
+        "period": {
+          "count": 2,
+          "unit": "year"
+        },
+        "offset": {
+          "count": 1,
+          "unit": "year"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "periodOverlap",
+        "path": [
+          "spec",
+          "period"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "trend-needs-number",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "last",
+          "target": "item"
+        },
+        "algorithm": "mom",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        },
+        "period": {
+          "count": 1,
+          "unit": "month"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "trendNeedsNumber",
+        "path": [
+          "spec",
+          "scope",
+          "function"
+        ],
+        "params": {
+          "value": "last"
+        }
+      }
+    ]
+  },
+  {
+    "name": "max-lag-too-long",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "maxLagTooLong",
+        "path": [
+          "spec",
+          "maxLag"
+        ],
+        "params": {
+          "limit": 86400
+        }
+      }
+    ]
+  },
+  {
+    "name": "previous-max-lag-not-allowed",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "previous",
+          "count": 1,
+          "unit": "week"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "maxLagNotAllowed",
+        "path": [
+          "spec",
+          "maxLag"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "no-channel",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "noChannel",
+        "path": [
+          "spec",
+          "maxLag"
+        ],
+        "params": {
+          "fastest": 7200
+        }
+      }
+    ],
+    "host": {
+      "protocolVersion": 1,
+      "timezone": "Asia/Shanghai",
+      "fields": {
+        "id": {
+          "label": "ID",
+          "dataType": "string"
+        },
+        "user_id": {
+          "label": "User",
+          "dataType": "string"
+        },
+        "region": {
+          "label": "Region",
+          "dataType": "enum",
+          "options": [
+            "CN",
+            "US"
+          ]
+        },
+        "amount": {
+          "label": "Amount",
+          "dataType": "number"
+        },
+        "enabled": {
+          "label": "Enabled",
+          "dataType": "boolean"
+        },
+        "created_at": {
+          "label": "Created",
+          "dataType": "datetime"
+        },
+        "event_date": {
+          "label": "Event date",
+          "dataType": "date"
+        },
+        "item": {
+          "label": "Item",
+          "dataType": "enum",
+          "options": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "min_score": {
+          "label": "Minimum score",
+          "dataType": "number"
+        },
+        "tags": {
+          "label": "Tags",
+          "dataType": "array"
+        }
+      },
+      "events": {
+        "publish": {
+          "label": "Publish",
+          "fields": [
+            "id",
+            "user_id",
+            "region",
+            "amount",
+            "enabled",
+            "created_at",
+            "event_date",
+            "item",
+            "min_score",
+            "tags"
+          ]
+        },
+        "login": {
+          "label": "Login",
+          "fields": [
+            "id",
+            "user_id",
+            "region",
+            "enabled",
+            "created_at"
+          ]
+        }
+      },
+      "aggregations": {
+        "count": {
+          "label": "Count",
+          "targetTypes": null,
+          "unbounded": false,
+          "output": "number"
+        },
+        "sum": {
+          "label": "Sum",
+          "targetTypes": [
+            "number"
+          ],
+          "unbounded": true,
+          "output": "number"
+        },
+        "distinct": {
+          "label": "Distinct",
+          "targetTypes": [
+            "string",
+            "enum"
+          ],
+          "unbounded": true,
+          "output": "number"
+        },
+        "last": {
+          "label": "Last",
+          "targetTypes": [
+            "string",
+            "enum",
+            "number",
+            "boolean",
+            "date",
+            "datetime"
+          ],
+          "unbounded": true,
+          "output": "target"
+        },
+        "top_n": {
+          "label": "Top N",
+          "targetTypes": [
+            "string",
+            "enum"
+          ],
+          "unbounded": true,
+          "output": "array",
+          "topN": {
+            "min": 1,
+            "max": 10
+          }
+        }
+      },
+      "providers": {
+        "risk_list": {
+          "label": "Risk list",
+          "config": [
+            {
+              "key": "source",
+              "label": "Source",
+              "options": [
+                "manual",
+                "import"
+              ]
+            }
+          ],
+          "outputType": {
+            "type": "string"
+          }
+        },
+        "score_source": {
+          "label": "Score source",
+          "config": [
+            {
+              "key": "source",
+              "label": "Source",
+              "options": [
+                "manual",
+                "import"
+              ]
+            }
+          ],
+          "outputType": {
+            "type": "number"
+          }
+        }
+      },
+      "expression": {
+        "functions": [
+          "size",
+          "int",
+          "double",
+          "string"
+        ],
+        "methods": [
+          "contains",
+          "startsWith",
+          "endsWith",
+          "matches",
+          "size"
+        ]
+      },
+      "channels": [
+        {
+          "id": "slow",
+          "label": "Slow",
+          "lag": {
+            "count": 2,
+            "unit": "hour"
+          }
+        }
+      ],
+      "decisionLevels": [
+        {
+          "id": "REJECT",
+          "label": "Reject"
+        },
+        {
+          "id": "PENDING",
+          "label": "Pending"
+        },
+        {
+          "id": "PASS",
+          "label": "Pass"
+        }
+      ],
+      "labelRule": {
+        "pattern": "^[A-Z][A-Z0-9_]*$",
+        "maxLength": 32,
+        "maxCount": 10
+      }
+    }
+  },
+  {
+    "name": "unknown-provider",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "lookup",
+      "spec": {
+        "provider": "absent",
+        "config": {
+          "source": "manual"
+        },
+        "key": "user_id",
+        "onMissing": {
+          "mode": "fail"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "unknownProvider",
+        "path": [
+          "spec",
+          "provider"
+        ],
+        "params": {
+          "value": "absent"
+        }
+      }
+    ]
+  },
+  {
+    "name": "provider-config-option",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "lookup",
+      "spec": {
+        "provider": "risk_list",
+        "config": {
+          "source": "other"
+        },
+        "key": "user_id",
+        "onMissing": {
+          "mode": "fail"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "providerConfig",
+        "path": [
+          "spec",
+          "config",
+          "source"
+        ],
+        "params": {
+          "key": "source"
+        }
+      }
+    ]
+  },
+  {
+    "name": "provider-config-required-key",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "lookup",
+      "spec": {
+        "provider": "risk_list",
+        "config": {},
+        "key": "user_id",
+        "onMissing": {
+          "mode": "fail"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "providerConfig",
+        "path": [
+          "spec",
+          "config"
+        ],
+        "params": {
+          "key": "source"
+        }
+      }
+    ]
+  },
+  {
+    "name": "default-value-type",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "lookup",
+      "spec": {
+        "provider": "risk_list",
+        "config": {
+          "source": "manual"
+        },
+        "key": "user_id",
+        "onMissing": {
+          "mode": "default",
+          "value": 3
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "defaultValueType",
+        "path": [
+          "spec",
+          "onMissing",
+          "value"
+        ],
+        "params": {
+          "expected": "string"
+        }
+      }
+    ]
+  },
+  {
+    "name": "expression-whitelist",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "unknown_fn(amount)",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "issues": [
+      {
+        "code": "expressionSyntax",
+        "params": {
+          "detail": "unknown_fn"
+        },
+        "path": [
+          "spec",
+          "expression"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "expression-unknown-reference",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "missing + 1",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "issues": [
+      {
+        "code": "unknownReference",
+        "params": {
+          "name": "missing"
+        },
+        "path": [
+          "spec",
+          "expression"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "script-entry",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "return input.amount;",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "issues": [
+      {
+        "code": "scriptEntry",
+        "path": [
+          "spec",
+          "code"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "expression-tests-required",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "amount / 2.0",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": []
+      }
+    },
+    "issues": [
+      {
+        "code": "testsRequired",
+        "path": [
+          "spec",
+          "tests"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "script-tests-required",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": []
+      }
+    },
+    "issues": [
+      {
+        "code": "testsRequired",
+        "path": [
+          "spec",
+          "tests"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "axceval-option",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "item",
+              "operator": "=",
+              "value": "zzz"
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "option",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "value"
+        ],
+        "params": {
+          "value": "zzz"
+        }
+      }
+    ]
+  },
+  {
+    "name": "axceval-date",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "event_date",
+              "operator": "=",
+              "value": "not-a-date"
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "date",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "value"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "axceval-datetime",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "created_at",
+              "operator": "=",
+              "value": "not-a-datetime"
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "datetime",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "value"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "axceval-regex",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "id",
+              "operator": "regex",
+              "value": "["
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "regex",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "value"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "axceval-unknown-operator",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "amount",
+              "operator": "~~",
+              "value": 1
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "unknownOperator",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "operator"
+        ],
+        "params": {
+          "operator": "~~"
+        }
+      }
+    ]
+  },
+  {
+    "name": "axceval-combinator",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "xor",
+          "not": false,
+          "rules": [
+            {
+              "field": "enabled",
+              "operator": "=",
+              "value": true
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "combinator",
+        "path": [
+          "spec",
+          "precondition",
+          "combinator"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "axceval-empty",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": []
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "empty",
+        "path": [
+          "spec",
+          "precondition",
+          "rules"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "axceval-range-order",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "amount",
+              "operator": "between",
+              "value": [
+                2,
+                1
+              ]
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "rangeOrder",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "value"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "axceval-range-length",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "amount",
+              "operator": "between",
+              "value": [
+                1
+              ]
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "rangeLength",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "value"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "axceval-value-type",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "amount",
+              "operator": "=",
+              "value": "not-number"
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "type",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "value"
+        ],
+        "params": {
+          "expected": "number"
+        }
+      }
+    ]
+  },
+  {
+    "name": "axceval-array-equality-unknown-operator",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "tags",
+              "operator": "=",
+              "value": "id",
+              "valueSource": "field"
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "unknownOperator",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "operator"
+        ],
+        "params": {
+          "operator": "="
+        }
+      }
+    ]
+  },
+  {
+    "name": "axceval-too-deep",
+    "def": {
+      "version": 1,
+      "code": "ab",
+      "name": "ab",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "combinator": "and",
+              "not": false,
+              "rules": [
+                {
+                  "combinator": "and",
+                  "not": false,
+                  "rules": [
+                    {
+                      "combinator": "and",
+                      "not": false,
+                      "rules": [
+                        {
+                          "combinator": "and",
+                          "not": false,
+                          "rules": [
+                            {
+                              "combinator": "and",
+                              "not": false,
+                              "rules": [
+                                {
+                                  "field": "enabled",
+                                  "operator": "=",
+                                  "value": true
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "issues": [
+      {
+        "code": "tooDeep",
+        "path": [
+          "spec",
+          "precondition",
+          "rules",
+          0,
+          "rules",
+          0,
+          "rules",
+          0,
+          "rules",
+          0,
+          "rules",
+          0
+        ],
+        "params": {
+          "max": 5
+        }
+      }
+    ]
+  },
+  {
+    "name": "dependency-cycle-is-not-a-single-definition-error",
+    "def": {
+      "version": 1,
+      "code": "cycle_a",
+      "name": "cycle_a",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": null,
+        "expression": "cycle_b",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "cycle_b": 1
+            },
+            "expected": 1
+          }
+        ]
+      }
+    },
+    "issues": [
+      {
+        "code": "dependencyCycle",
+        "path": [
+          "spec"
+        ],
+        "params": {
+          "cycle": "cycle_a>cycle_b>cycle_a"
+        }
+      }
+    ],
+    "variables": [
+      {
+        "version": 1,
+        "code": "cycle_a",
+        "name": "cycle_a",
+        "description": "",
+        "kind": "expression",
+        "spec": {
+          "event": null,
+          "expression": "cycle_b",
+          "outputType": "number",
+          "onError": {
+            "mode": "fail"
+          },
+          "tests": [
+            {
+              "inputs": {
+                "cycle_b": 1
+              },
+              "expected": 1
+            }
+          ]
+        }
+      },
+      {
+        "version": 1,
+        "code": "cycle_b",
+        "name": "cycle_b",
+        "description": "",
+        "kind": "expression",
+        "spec": {
+          "event": null,
+          "expression": "cycle_a",
+          "outputType": "number",
+          "onError": {
+            "mode": "fail"
+          },
+          "tests": [
+            {
+              "inputs": {
+                "cycle_a": 1
+              },
+              "expected": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "trend-missing-period",
+    "def": {
+      "version": 1,
+      "code": "missing_period",
+      "name": "valid_trend",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "mom",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "required",
+        "path": [
+          "spec",
+          "period"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "trend-missing-offset",
+    "def": {
+      "version": 1,
+      "code": "missing_offset",
+      "name": "valid_trend",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "yoy",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        },
+        "period": {
+          "count": 1,
+          "unit": "month"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "required",
+        "path": [
+          "spec",
+          "offset"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "trend-missing-range",
+    "def": {
+      "version": 1,
+      "code": "missing_range",
+      "name": "valid_trend",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "half",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        },
+        "interval": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "maxLagTooLong",
+        "path": [
+          "spec",
+          "maxLag"
+        ],
+        "params": {
+          "limit": 86400
+        }
+      },
+      {
+        "code": "required",
+        "path": [
+          "spec",
+          "range"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "trend-missing-interval",
+    "def": {
+      "version": 1,
+      "code": "missing_interval",
+      "name": "valid_trend",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "half",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        },
+        "range": {
+          "count": 4,
+          "unit": "day"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "required",
+        "path": [
+          "spec",
+          "interval"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "aggregate-unbounded-missing-function",
+    "def": {
+      "version": 1,
+      "code": "missing_function",
+      "name": "valid_count",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "window": {
+          "type": "unbounded"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "required",
+        "path": [
+          "spec",
+          "function"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "forbidden-null-keys",
+    "def": {
+      "version": 1,
+      "code": "forbidden_null",
+      "name": "valid_count",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "target": null,
+        "topN": null
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "targetNotAllowed",
+        "path": [
+          "spec",
+          "target"
+        ],
+        "params": {}
+      },
+      {
+        "code": "unknownKey",
+        "path": [
+          "spec",
+          "topN"
+        ],
+        "params": {
+          "key": "topN"
+        }
+      }
+    ]
+  },
+  {
+    "name": "trend-forbidden-null-duration",
+    "def": {
+      "version": 1,
+      "code": "forbidden_offset",
+      "name": "valid_trend",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "mom",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        },
+        "period": {
+          "count": 1,
+          "unit": "month"
+        },
+        "offset": null
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "unknownKey",
+        "path": [
+          "spec",
+          "offset"
+        ],
+        "params": {
+          "key": "offset"
+        }
+      }
+    ]
+  },
+  {
+    "name": "expression-missing-tests",
+    "def": {
+      "version": 1,
+      "code": "missing_tests",
+      "name": "valid_expression",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "amount / 2.0",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "required",
+        "path": [
+          "spec",
+          "tests"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "expression-empty-tests",
+    "def": {
+      "version": 1,
+      "code": "empty_tests",
+      "name": "valid_expression",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "amount / 2.0",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": []
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "testsRequired",
+        "path": [
+          "spec",
+          "tests"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "empty-expression",
+    "def": {
+      "version": 1,
+      "code": "empty_expression",
+      "name": "valid_expression",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": "publish",
+        "expression": "",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "amount": 10
+            },
+            "expected": 5
+          }
+        ]
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "required",
+        "path": [
+          "spec",
+          "expression"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "script-missing-tests",
+    "def": {
+      "version": 1,
+      "code": "script_missing_tests",
+      "name": "valid_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "amount",
+            "ref": "amount"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "required",
+        "path": [
+          "spec",
+          "tests"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "duplicate-event-value-once",
+    "def": {
+      "version": 1,
+      "code": "repeated_events",
+      "name": "valid_count",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish",
+          "publish",
+          "publish",
+          "publish",
+          "publish",
+          "publish",
+          "publish",
+          "publish",
+          "publish",
+          "publish",
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "duplicate",
+        "path": [
+          "spec",
+          "events"
+        ],
+        "params": {
+          "value": "publish"
+        }
+      },
+      {
+        "code": "outOfRange",
+        "path": [
+          "spec",
+          "events"
+        ],
+        "params": {
+          "min": 1,
+          "max": 10
+        }
+      }
+    ]
+  },
+  {
+    "name": "invalid-algorithm-no-cascade",
+    "def": {
+      "version": 1,
+      "code": "invalid_algorithm",
+      "name": "valid_trend",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "count"
+        },
+        "algorithm": "bad",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        },
+        "period": {
+          "count": 1,
+          "unit": "month"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "type",
+        "path": [
+          "spec",
+          "algorithm"
+        ],
+        "params": {
+          "expected": "mom|yoy|half|slope|streak"
+        }
+      }
+    ]
+  },
+  {
+    "name": "trend-unknown-aggregation-only",
+    "def": {
+      "version": 1,
+      "code": "unknown_trend_function",
+      "name": "valid_trend",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "mystery"
+        },
+        "algorithm": "mom",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "day"
+        },
+        "period": {
+          "count": 1,
+          "unit": "month"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "unknownAggregation",
+        "path": [
+          "spec",
+          "scope",
+          "function"
+        ],
+        "params": {
+          "value": "mystery"
+        }
+      }
+    ]
+  },
+  {
+    "name": "self-expression-invisible",
+    "def": {
+      "version": 1,
+      "code": "self_expression",
+      "name": "valid_expression",
+      "description": "",
+      "kind": "expression",
+      "spec": {
+        "event": null,
+        "expression": "self_expression",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "tests": [
+          {
+            "inputs": {
+              "self_expression": 1
+            },
+            "expected": 1
+          }
+        ]
+      }
+    },
+    "variables": [
+      {
+        "version": 1,
+        "code": "self_expression",
+        "name": "valid_expression",
+        "description": "",
+        "kind": "expression",
+        "spec": {
+          "event": null,
+          "expression": "self_expression",
+          "outputType": "number",
+          "onError": {
+            "mode": "fail"
+          },
+          "tests": [
+            {
+              "inputs": {
+                "self_expression": 1
+              },
+              "expected": 1
+            }
+          ]
+        }
+      }
+    ],
+    "issues": [
+      {
+        "code": "unknownReference",
+        "params": {
+          "name": "self_expression"
+        },
+        "path": [
+          "spec",
+          "expression"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "self-script-invisible",
+    "def": {
+      "version": 1,
+      "code": "self_script",
+      "name": "valid_script",
+      "description": "",
+      "kind": "script",
+      "spec": {
+        "inputs": [
+          {
+            "name": "x",
+            "ref": "self_script"
+          }
+        ],
+        "code": "function run(input) { return input.amount / 2.0; }",
+        "outputType": "number",
+        "onError": {
+          "mode": "fail"
+        },
+        "timeoutMs": 100,
+        "tests": [
+          {
+            "inputs": {
+              "x": 1
+            },
+            "expected": 1
+          }
+        ]
+      }
+    },
+    "variables": [
+      {
+        "version": 1,
+        "code": "self_script",
+        "name": "valid_script",
+        "description": "",
+        "kind": "script",
+        "spec": {
+          "inputs": [
+            {
+              "name": "x",
+              "ref": "self_script"
+            }
+          ],
+          "code": "function run(input) { return input.amount / 2.0; }",
+          "outputType": "number",
+          "onError": {
+            "mode": "fail"
+          },
+          "timeoutMs": 100,
+          "tests": [
+            {
+              "inputs": {
+                "x": 1
+              },
+              "expected": 1
+            }
+          ]
+        }
+      }
+    ],
+    "issues": [
+      {
+        "code": "unknownField",
+        "path": [
+          "spec",
+          "inputs",
+          0,
+          "ref"
+        ],
+        "params": {
+          "field": "self_script"
+        }
+      }
+    ]
+  },
+  {
+    "name": "integer-3-point-0-is-valid",
+    "def": {
+      "version": 1,
+      "code": "integer_three_float",
+      "name": "valid_count",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 3.0,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "variables": [],
+    "issues": []
+  },
+  {
+    "name": "emoji-length-counts-code-points",
+    "def": {
+      "version": 1,
+      "code": "emoji_name",
+      "name": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "variables": [],
+    "issues": []
+  },
+  {
+    "name": "issue-path-integer-before-string",
+    "def": {
+      "version": 1,
+      "code": "path_order",
+      "name": "valid_count",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          1,
+          "missing"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "count",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      }
+    },
+    "variables": [],
+    "issues": [
+      {
+        "code": "type",
+        "path": [
+          "spec",
+          "events",
+          0
+        ],
+        "params": {
+          "expected": "string"
+        }
+      },
+      {
+        "code": "unknownEvent",
+        "path": [
+          "spec",
+          "events",
+          1
+        ],
+        "params": {
+          "event": "missing"
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,612 @@
+{
+  "name": "merge-trend-distinct-current-seen",
+  "host": {
+    "protocolVersion": 1,
+    "timezone": "Asia/Shanghai",
+    "fields": {
+      "id": {
+        "label": "ID",
+        "dataType": "string"
+      },
+      "user_id": {
+        "label": "User",
+        "dataType": "string"
+      },
+      "region": {
+        "label": "Region",
+        "dataType": "enum",
+        "options": [
+          "CN",
+          "US"
+        ]
+      },
+      "amount": {
+        "label": "Amount",
+        "dataType": "number"
+      },
+      "enabled": {
+        "label": "Enabled",
+        "dataType": "boolean"
+      },
+      "created_at": {
+        "label": "Created",
+        "dataType": "datetime"
+      },
+      "event_date": {
+        "label": "Event date",
+        "dataType": "date"
+      },
+      "item": {
+        "label": "Item",
+        "dataType": "enum",
+        "options": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      "min_score": {
+        "label": "Minimum score",
+        "dataType": "number"
+      },
+      "tags": {
+        "label": "Tags",
+        "dataType": "array"
+      }
+    },
+    "events": {
+      "publish": {
+        "label": "Publish",
+        "fields": [
+          "id",
+          "user_id",
+          "region",
+          "amount",
+          "enabled",
+          "created_at",
+          "event_date",
+          "item",
+          "min_score",
+          "tags"
+        ]
+      },
+      "login": {
+        "label": "Login",
+        "fields": [
+          "id",
+          "user_id",
+          "region",
+          "enabled",
+          "created_at"
+        ]
+      }
+    },
+    "aggregations": {
+      "count": {
+        "label": "Count",
+        "targetTypes": null,
+        "unbounded": false,
+        "output": "number"
+      },
+      "sum": {
+        "label": "Sum",
+        "targetTypes": [
+          "number"
+        ],
+        "unbounded": true,
+        "output": "number"
+      },
+      "distinct": {
+        "label": "Distinct",
+        "targetTypes": [
+          "string",
+          "enum"
+        ],
+        "unbounded": true,
+        "output": "number"
+      },
+      "last": {
+        "label": "Last",
+        "targetTypes": [
+          "string",
+          "enum",
+          "number",
+          "boolean",
+          "date",
+          "datetime"
+        ],
+        "unbounded": true,
+        "output": "target"
+      },
+      "top_n": {
+        "label": "Top N",
+        "targetTypes": [
+          "string",
+          "enum"
+        ],
+        "unbounded": true,
+        "output": "array",
+        "topN": {
+          "min": 1,
+          "max": 10
+        }
+      }
+    },
+    "providers": {
+      "risk_list": {
+        "label": "Risk list",
+        "config": [
+          {
+            "key": "source",
+            "label": "Source",
+            "options": [
+              "manual",
+              "import"
+            ]
+          }
+        ],
+        "outputType": {
+          "type": "string"
+        }
+      },
+      "score_source": {
+        "label": "Score source",
+        "config": [
+          {
+            "key": "source",
+            "label": "Source",
+            "options": [
+              "manual",
+              "import"
+            ]
+          }
+        ],
+        "outputType": {
+          "type": "number"
+        }
+      }
+    },
+    "expression": {
+      "functions": [
+        "size",
+        "int",
+        "double",
+        "string"
+      ],
+      "methods": [
+        "contains",
+        "startsWith",
+        "endsWith",
+        "matches",
+        "size"
+      ]
+    },
+    "channels": [
+      {
+        "id": "fast",
+        "label": "Fast",
+        "lag": {
+          "count": 1,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "hourly",
+        "label": "Hourly",
+        "lag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      },
+      {
+        "id": "daily",
+        "label": "Daily",
+        "lag": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    ],
+    "decisionLevels": [
+      {
+        "id": "REJECT",
+        "label": "Reject"
+      },
+      {
+        "id": "PENDING",
+        "label": "Pending"
+      },
+      {
+        "id": "PASS",
+        "label": "Pass"
+      }
+    ],
+    "labelRule": {
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 32,
+      "maxCount": 10
+    }
+  },
+  "variables": [
+    {
+      "version": 1,
+      "code": "trend_seen",
+      "name": "trend_seen",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "distinct",
+          "target": "item"
+        },
+        "algorithm": "half",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "range": {
+          "count": 4,
+          "unit": "day"
+        },
+        "interval": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    },
+    {
+      "version": 1,
+      "code": "trend_unseen",
+      "name": "trend_unseen",
+      "description": "",
+      "kind": "trend",
+      "spec": {
+        "scope": {
+          "events": [
+            "publish"
+          ],
+          "precondition": null,
+          "groupBy": [
+            "user_id"
+          ],
+          "function": "distinct",
+          "target": "item"
+        },
+        "algorithm": "half",
+        "thresholds": {
+          "up": 10,
+          "down": 10
+        },
+        "minTotal": 0,
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "range": {
+          "count": 4,
+          "unit": "day"
+        },
+        "interval": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    }
+  ],
+  "set": {
+    "version": 1,
+    "strategies": [
+      {
+        "code": "check_trends",
+        "name": "check_trends",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 1,
+        "mode": "normal",
+        "condition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "trend_seen.value",
+              "operator": "=",
+              "value": 100
+            },
+            {
+              "field": "trend_unseen.value",
+              "operator": "=",
+              "value": 150
+            }
+          ]
+        },
+        "plugin": null,
+        "outputs": {
+          "labels": [
+            "TREND"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "compile",
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "op": "plan",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        }
+      },
+      "expect": {
+        "setVersion": "b80b2433de2674e46ab179fbb77d19cb29b159e2ee0ac756241beb71b1978296",
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "fields": [],
+        "variables": [
+          {
+            "code": "trend_seen",
+            "kind": "trend",
+            "definitionHash": "b951514a103996fbdd92d8efd20f935a9574933fab793eb0bbb360fcb72d585a",
+            "maxLag": {
+              "count": 1,
+              "unit": "hour"
+            },
+            "groupKey": {
+              "user_id": "u-1"
+            },
+            "targetValue": "a"
+          },
+          {
+            "code": "trend_unseen",
+            "kind": "trend",
+            "definitionHash": "b951514a103996fbdd92d8efd20f935a9574933fab793eb0bbb360fcb72d585a",
+            "maxLag": {
+              "count": 1,
+              "unit": "hour"
+            },
+            "groupKey": {
+              "user_id": "u-1"
+            },
+            "targetValue": "a"
+          }
+        ],
+        "frequency": []
+      }
+    },
+    {
+      "op": "decide",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        },
+        "snapshot": {
+          "fields": {
+            "id": "evt-1",
+            "user_id": "u-1",
+            "region": "CN",
+            "amount": 10,
+            "enabled": true,
+            "created_at": "2026-03-15T10:00:00+08:00",
+            "event_date": "2026-03-15",
+            "item": "a",
+            "min_score": 80,
+            "tags": [
+              "x"
+            ]
+          },
+          "variables": {
+            "trend_seen": {
+              "status": "ok",
+              "series": [
+                1,
+                1,
+                2,
+                2
+              ],
+              "watermark": "2026-03-15T03:00:00Z",
+              "includesCurrent": false,
+              "definitionHash": "b951514a103996fbdd92d8efd20f935a9574933fab793eb0bbb360fcb72d585a",
+              "currentSeen": true
+            },
+            "trend_unseen": {
+              "status": "ok",
+              "series": [
+                1,
+                1,
+                2,
+                2
+              ],
+              "watermark": "2026-03-15T03:00:00Z",
+              "includesCurrent": false,
+              "definitionHash": "b951514a103996fbdd92d8efd20f935a9574933fab793eb0bbb360fcb72d585a",
+              "currentSeen": false
+            }
+          }
+        },
+        "frequencyExecuted": [],
+        "decidedAt": "2026-03-15T04:00:00Z"
+      },
+      "expect": {
+        "status": "done",
+        "result": {
+          "protocolVersion": 1,
+          "setVersion": "b80b2433de2674e46ab179fbb77d19cb29b159e2ee0ac756241beb71b1978296",
+          "eventCode": "publish",
+          "eventId": "evt-1",
+          "decidedAt": "2026-03-15T04:00:00Z",
+          "hit": true,
+          "decision": "PASS",
+          "labels": [
+            "TREND"
+          ],
+          "incomplete": false,
+          "strategies": [
+            {
+              "code": "check_trends",
+              "status": "online",
+              "priority": 1,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": null,
+              "outputs": {
+                "labels": [
+                  "TREND"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "condition",
+                "report": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "matched",
+                    "rawMatched": true,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "trend_seen.value",
+                        "label": "trend_seen.value",
+                        "dataType": "number",
+                        "operator": "=",
+                        "valueSource": "value",
+                        "value": 100,
+                        "status": "matched",
+                        "operands": {
+                          "actual": 100.0,
+                          "expected": 100
+                        }
+                      },
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          1
+                        ],
+                        "field": "trend_unseen.value",
+                        "label": "trend_unseen.value",
+                        "dataType": "number",
+                        "operator": "=",
+                        "valueSource": "value",
+                        "value": 150,
+                        "status": "matched",
+                        "operands": {
+                          "actual": 150.0,
+                          "expected": 150
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": true
+                    },
+                    {
+                      "path": [
+                        "rules",
+                        1
+                      ],
+                      "matched": true
+                    }
+                  ]
+                }
+              },
+              "plugin": null
+            }
+          ],
+          "variables": [
+            {
+              "code": "trend_seen",
+              "kind": "trend",
+              "state": "ok",
+              "reason": null,
+              "value": {
+                "value": 100.0,
+                "category": "up"
+              },
+              "watermark": "2026-03-15T03:00:00Z",
+              "merged": false
+            },
+            {
+              "code": "trend_unseen",
+              "kind": "trend",
+              "state": "ok",
+              "reason": null,
+              "value": {
+                "value": 150.0,
+                "category": "up"
+              },
+              "watermark": "2026-03-15T03:00:00Z",
+              "merged": true
+            }
+          ],
+          "frequencyMarks": []
+        }
+      }
+    }
+  ]
+}

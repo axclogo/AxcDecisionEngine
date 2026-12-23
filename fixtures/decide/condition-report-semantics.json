@@ -1,0 +1,601 @@
+{
+  "name": "condition-report-semantics",
+  "variables": [],
+  "set": {
+    "version": 1,
+    "strategies": [
+      {
+        "code": "and_short",
+        "name": "and_short",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 1,
+        "mode": "normal",
+        "condition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "amount",
+              "operator": ">",
+              "value": 100
+            },
+            {
+              "field": "min_score",
+              "operator": ">",
+              "value": 0
+            }
+          ]
+        },
+        "plugin": null,
+        "outputs": {
+          "labels": [
+            "AND_SHORT"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      },
+      {
+        "code": "or_short",
+        "name": "or_short",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 2,
+        "mode": "normal",
+        "condition": {
+          "combinator": "or",
+          "not": false,
+          "rules": [
+            {
+              "field": "amount",
+              "operator": ">",
+              "value": 0
+            },
+            {
+              "field": "min_score",
+              "operator": ">",
+              "value": 0
+            }
+          ]
+        },
+        "plugin": null,
+        "outputs": {
+          "labels": [
+            "OR_SHORT"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      },
+      {
+        "code": "not_group",
+        "name": "not_group",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 3,
+        "mode": "normal",
+        "condition": {
+          "combinator": "and",
+          "not": true,
+          "rules": [
+            {
+              "field": "amount",
+              "operator": ">",
+              "value": 100
+            }
+          ]
+        },
+        "plugin": null,
+        "outputs": {
+          "labels": [
+            "NOT_GROUP"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      },
+      {
+        "code": "field_ref",
+        "name": "field_ref",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 4,
+        "mode": "normal",
+        "condition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "amount",
+              "operator": ">",
+              "value": "min_score",
+              "valueSource": "field"
+            }
+          ]
+        },
+        "plugin": null,
+        "outputs": {
+          "labels": [
+            "FIELD_REF"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      },
+      {
+        "code": "null_rule",
+        "name": "null_rule",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 5,
+        "mode": "normal",
+        "condition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "enabled",
+              "operator": "null",
+              "value": null
+            }
+          ]
+        },
+        "plugin": null,
+        "outputs": {
+          "labels": [
+            "NULL_RULE"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "compile",
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "op": "plan",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        }
+      },
+      "expect": {
+        "setVersion": "cf7461310180e5b396667021308fa22c23dc919b27ec73adf12829e3b2101ff6",
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "fields": [
+          "amount",
+          "enabled",
+          "min_score"
+        ],
+        "variables": [],
+        "frequency": []
+      }
+    },
+    {
+      "op": "decide",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T10:00:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        },
+        "snapshot": {
+          "fields": {
+            "amount": 10,
+            "min_score": 5,
+            "enabled": null
+          },
+          "variables": {}
+        },
+        "frequencyExecuted": [],
+        "decidedAt": "2026-03-15T04:00:00Z"
+      },
+      "expect": {
+        "status": "done",
+        "result": {
+          "protocolVersion": 1,
+          "setVersion": "cf7461310180e5b396667021308fa22c23dc919b27ec73adf12829e3b2101ff6",
+          "eventCode": "publish",
+          "eventId": "evt-1",
+          "decidedAt": "2026-03-15T04:00:00Z",
+          "hit": true,
+          "decision": "PASS",
+          "labels": [
+            "OR_SHORT",
+            "NOT_GROUP",
+            "FIELD_REF",
+            "NULL_RULE"
+          ],
+          "incomplete": false,
+          "strategies": [
+            {
+              "code": "and_short",
+              "status": "online",
+              "priority": 1,
+              "conclusion": "miss",
+              "reason": null,
+              "branch": null,
+              "outputs": null,
+              "trace": {
+                "type": "condition",
+                "report": {
+                  "schemaVersion": 1,
+                  "matched": false,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "notMatched",
+                    "rawMatched": false,
+                    "shortCircuitAt": 0,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "amount",
+                        "label": "Amount",
+                        "dataType": "number",
+                        "operator": ">",
+                        "valueSource": "value",
+                        "value": 100,
+                        "status": "notMatched",
+                        "operands": {
+                          "actual": 10,
+                          "expected": 100
+                        }
+                      },
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          1
+                        ],
+                        "field": "min_score",
+                        "label": "Minimum score",
+                        "dataType": "number",
+                        "operator": ">",
+                        "valueSource": "value",
+                        "value": 0,
+                        "status": "skipped",
+                        "reason": "andShortCircuit"
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": false
+                    }
+                  ]
+                }
+              },
+              "plugin": null
+            },
+            {
+              "code": "or_short",
+              "status": "online",
+              "priority": 2,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": null,
+              "outputs": {
+                "labels": [
+                  "OR_SHORT"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "condition",
+                "report": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "or",
+                    "negated": false,
+                    "status": "matched",
+                    "rawMatched": true,
+                    "shortCircuitAt": 0,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "amount",
+                        "label": "Amount",
+                        "dataType": "number",
+                        "operator": ">",
+                        "valueSource": "value",
+                        "value": 0,
+                        "status": "matched",
+                        "operands": {
+                          "actual": 10,
+                          "expected": 0
+                        }
+                      },
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          1
+                        ],
+                        "field": "min_score",
+                        "label": "Minimum score",
+                        "dataType": "number",
+                        "operator": ">",
+                        "valueSource": "value",
+                        "value": 0,
+                        "status": "skipped",
+                        "reason": "orShortCircuit"
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": true
+                    }
+                  ]
+                }
+              },
+              "plugin": null
+            },
+            {
+              "code": "not_group",
+              "status": "online",
+              "priority": 3,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": null,
+              "outputs": {
+                "labels": [
+                  "NOT_GROUP"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "condition",
+                "report": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": true,
+                    "status": "matched",
+                    "rawMatched": false,
+                    "shortCircuitAt": 0,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "amount",
+                        "label": "Amount",
+                        "dataType": "number",
+                        "operator": ">",
+                        "valueSource": "value",
+                        "value": 100,
+                        "status": "notMatched",
+                        "operands": {
+                          "actual": 10,
+                          "expected": 100
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": false
+                    }
+                  ]
+                }
+              },
+              "plugin": null
+            },
+            {
+              "code": "field_ref",
+              "status": "online",
+              "priority": 4,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": null,
+              "outputs": {
+                "labels": [
+                  "FIELD_REF"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "condition",
+                "report": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "matched",
+                    "rawMatched": true,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "amount",
+                        "label": "Amount",
+                        "dataType": "number",
+                        "operator": ">",
+                        "valueSource": "field",
+                        "value": "min_score",
+                        "status": "matched",
+                        "operands": {
+                          "actual": 10,
+                          "expected": 5
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": true
+                    }
+                  ]
+                }
+              },
+              "plugin": null
+            },
+            {
+              "code": "null_rule",
+              "status": "online",
+              "priority": 5,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": null,
+              "outputs": {
+                "labels": [
+                  "NULL_RULE"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "condition",
+                "report": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "matched",
+                    "rawMatched": true,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "enabled",
+                        "label": "Enabled",
+                        "dataType": "boolean",
+                        "operator": "null",
+                        "valueSource": "value",
+                        "value": null,
+                        "status": "matched",
+                        "operands": {
+                          "actual": null
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": true
+                    }
+                  ]
+                }
+              },
+              "plugin": null
+            }
+          ],
+          "variables": [],
+          "frequencyMarks": []
+        }
+      }
+    }
+  ]
+}

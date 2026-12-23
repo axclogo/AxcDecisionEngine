@@ -1,0 +1,56 @@
+[
+  {
+    "name": "requestMismatch",
+    "issues": [
+      {
+        "code": "requestMismatch",
+        "path": [
+          "requestId"
+        ],
+        "params": {
+          "detail": "other"
+        }
+      }
+    ]
+  },
+  {
+    "name": "reservedField",
+    "issues": [
+      {
+        "code": "reservedField",
+        "path": [
+          "fields"
+        ],
+        "params": {
+          "detail": "plugin."
+        }
+      }
+    ]
+  },
+  {
+    "name": "negationDisabled",
+    "issues": [
+      {
+        "code": "negationDisabled",
+        "path": [
+          "not"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  {
+    "name": "fieldRefRequired",
+    "issues": [
+      {
+        "code": "fieldRefRequired",
+        "path": [
+          "rules",
+          0,
+          "value"
+        ],
+        "params": {}
+      }
+    ]
+  }
+]
