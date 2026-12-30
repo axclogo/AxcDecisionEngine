@@ -1,0 +1,680 @@
+{
+  "name": "merge-max-min-avg-none",
+  "host": {
+    "protocolVersion": 1,
+    "timezone": "Asia/Shanghai",
+    "fields": {
+      "id": {
+        "label": "ID",
+        "dataType": "string"
+      },
+      "user_id": {
+        "label": "User",
+        "dataType": "string"
+      },
+      "region": {
+        "label": "Region",
+        "dataType": "enum",
+        "options": [
+          "CN",
+          "US"
+        ]
+      },
+      "amount": {
+        "label": "Amount",
+        "dataType": "number"
+      },
+      "enabled": {
+        "label": "Enabled",
+        "dataType": "boolean"
+      },
+      "created_at": {
+        "label": "Created",
+        "dataType": "datetime"
+      },
+      "event_date": {
+        "label": "Event date",
+        "dataType": "date"
+      },
+      "item": {
+        "label": "Item",
+        "dataType": "enum",
+        "options": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ]
+      },
+      "min_score": {
+        "label": "Minimum score",
+        "dataType": "number"
+      },
+      "tags": {
+        "label": "Tags",
+        "dataType": "array"
+      }
+    },
+    "events": {
+      "publish": {
+        "label": "Publish",
+        "fields": [
+          "id",
+          "user_id",
+          "region",
+          "amount",
+          "enabled",
+          "created_at",
+          "event_date",
+          "item",
+          "min_score",
+          "tags"
+        ]
+      },
+      "login": {
+        "label": "Login",
+        "fields": [
+          "id",
+          "user_id",
+          "region",
+          "enabled",
+          "created_at"
+        ]
+      }
+    },
+    "aggregations": {
+      "count": {
+        "label": "Count",
+        "targetTypes": null,
+        "unbounded": false,
+        "output": "number"
+      },
+      "sum": {
+        "label": "Sum",
+        "targetTypes": [
+          "number"
+        ],
+        "unbounded": true,
+        "output": "number"
+      },
+      "distinct": {
+        "label": "Distinct",
+        "targetTypes": [
+          "string",
+          "enum"
+        ],
+        "unbounded": true,
+        "output": "number"
+      },
+      "last": {
+        "label": "Last",
+        "targetTypes": [
+          "string",
+          "enum",
+          "number",
+          "boolean",
+          "date",
+          "datetime"
+        ],
+        "unbounded": true,
+        "output": "target"
+      },
+      "top_n": {
+        "label": "Top N",
+        "targetTypes": [
+          "string",
+          "enum"
+        ],
+        "unbounded": true,
+        "output": "array",
+        "topN": {
+          "min": 1,
+          "max": 10
+        }
+      },
+      "max": {
+        "label": "Max",
+        "targetTypes": [
+          "number",
+          "date",
+          "datetime"
+        ],
+        "unbounded": true,
+        "output": "target"
+      },
+      "min": {
+        "label": "Min",
+        "targetTypes": [
+          "number",
+          "date",
+          "datetime"
+        ],
+        "unbounded": true,
+        "output": "target"
+      },
+      "avg": {
+        "label": "Average",
+        "targetTypes": [
+          "number"
+        ],
+        "unbounded": true,
+        "output": "number"
+      }
+    },
+    "providers": {
+      "risk_list": {
+        "label": "Risk list",
+        "config": [
+          {
+            "key": "source",
+            "label": "Source",
+            "options": [
+              "manual",
+              "import"
+            ]
+          }
+        ],
+        "outputType": {
+          "type": "string"
+        }
+      },
+      "score_source": {
+        "label": "Score source",
+        "config": [
+          {
+            "key": "source",
+            "label": "Source",
+            "options": [
+              "manual",
+              "import"
+            ]
+          }
+        ],
+        "outputType": {
+          "type": "number"
+        }
+      }
+    },
+    "expression": {
+      "functions": [
+        "size",
+        "int",
+        "double",
+        "string"
+      ],
+      "methods": [
+        "contains",
+        "startsWith",
+        "endsWith",
+        "matches",
+        "size"
+      ]
+    },
+    "channels": [
+      {
+        "id": "fast",
+        "label": "Fast",
+        "lag": {
+          "count": 1,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "hourly",
+        "label": "Hourly",
+        "lag": {
+          "count": 1,
+          "unit": "hour"
+        }
+      },
+      {
+        "id": "daily",
+        "label": "Daily",
+        "lag": {
+          "count": 1,
+          "unit": "day"
+        }
+      }
+    ],
+    "decisionLevels": [
+      {
+        "id": "REJECT",
+        "label": "Reject"
+      },
+      {
+        "id": "PENDING",
+        "label": "Pending"
+      },
+      {
+        "id": "PASS",
+        "label": "Pass"
+      }
+    ],
+    "labelRule": {
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 32,
+      "maxCount": 10
+    }
+  },
+  "variables": [
+    {
+      "version": 1,
+      "code": "max_amount",
+      "name": "max_amount",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "max",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "target": "amount"
+      }
+    },
+    {
+      "version": 1,
+      "code": "min_created",
+      "name": "min_created",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "min",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "target": "created_at"
+      }
+    },
+    {
+      "version": 1,
+      "code": "avg_amount",
+      "name": "avg_amount",
+      "description": "",
+      "kind": "aggregate",
+      "spec": {
+        "events": [
+          "publish"
+        ],
+        "precondition": null,
+        "groupBy": [
+          "user_id"
+        ],
+        "function": "avg",
+        "window": {
+          "type": "near",
+          "count": 1,
+          "unit": "day"
+        },
+        "maxLag": {
+          "count": 1,
+          "unit": "hour"
+        },
+        "target": "amount"
+      }
+    }
+  ],
+  "set": {
+    "version": 1,
+    "strategies": [
+      {
+        "code": "check_merge_max_min_avg_none",
+        "name": "check_merge_max_min_avg_none",
+        "description": "",
+        "event": "publish",
+        "status": "online",
+        "priority": 1,
+        "mode": "normal",
+        "condition": {
+          "combinator": "and",
+          "not": false,
+          "rules": [
+            {
+              "field": "max_amount",
+              "operator": "=",
+              "value": 10
+            },
+            {
+              "field": "min_created",
+              "operator": "=",
+              "value": "2026-03-15T08:30:00+08:00"
+            },
+            {
+              "field": "avg_amount",
+              "operator": "=",
+              "value": 10
+            }
+          ]
+        },
+        "plugin": null,
+        "outputs": {
+          "labels": [
+            "AGG"
+          ],
+          "decision": "PASS",
+          "interrupt": false
+        },
+        "branches": null,
+        "else": null,
+        "frequency": null,
+        "pluginCall": null
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "compile",
+      "expect": {
+        "status": "ok"
+      }
+    },
+    {
+      "op": "plan",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T08:30:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        }
+      },
+      "expect": {
+        "setVersion": "23f81d48712ae42300e5c5ec819b3e7426b2ae969f478fc936326982921dbe33",
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "fields": [],
+        "variables": [
+          {
+            "code": "avg_amount",
+            "kind": "aggregate",
+            "definitionHash": "d9d3325cc4ee8901544bc7222aaee2ac695ab0a3b71b89070a571a01e62303ac",
+            "maxLag": {
+              "count": 1,
+              "unit": "hour"
+            },
+            "groupKey": {
+              "user_id": "u-1"
+            },
+            "targetValue": 10
+          },
+          {
+            "code": "max_amount",
+            "kind": "aggregate",
+            "definitionHash": "88cbf2bd08c3c4e00458b8ce98e18ac9cdc9e9492f56a3b793c8686540d5c299",
+            "maxLag": {
+              "count": 1,
+              "unit": "hour"
+            },
+            "groupKey": {
+              "user_id": "u-1"
+            },
+            "targetValue": 10
+          },
+          {
+            "code": "min_created",
+            "kind": "aggregate",
+            "definitionHash": "7036e1259670af4291e431b8f420dacad04958f6ea5ebb06c2b9b4ccf2378941",
+            "maxLag": {
+              "count": 1,
+              "unit": "hour"
+            },
+            "groupKey": {
+              "user_id": "u-1"
+            },
+            "targetValue": "2026-03-15T08:30:00+08:00"
+          }
+        ],
+        "frequency": []
+      }
+    },
+    {
+      "op": "decide",
+      "args": {
+        "eventCode": "publish",
+        "eventId": "evt-1",
+        "eventRecord": {
+          "id": "evt-1",
+          "user_id": "u-1",
+          "region": "CN",
+          "amount": 10,
+          "enabled": true,
+          "created_at": "2026-03-15T08:30:00+08:00",
+          "event_date": "2026-03-15",
+          "item": "a",
+          "min_score": 80,
+          "tags": [
+            "x"
+          ]
+        },
+        "snapshot": {
+          "fields": {
+            "id": "evt-1",
+            "user_id": "u-1",
+            "region": "CN",
+            "amount": 10,
+            "enabled": true,
+            "created_at": "2026-03-15T08:30:00+08:00",
+            "event_date": "2026-03-15",
+            "item": "a",
+            "min_score": 80,
+            "tags": [
+              "x"
+            ]
+          },
+          "variables": {
+            "max_amount": {
+              "status": "none",
+              "watermark": "2026-03-15T03:00:00Z",
+              "definitionHash": "88cbf2bd08c3c4e00458b8ce98e18ac9cdc9e9492f56a3b793c8686540d5c299"
+            },
+            "min_created": {
+              "status": "none",
+              "watermark": "2026-03-15T03:00:00Z",
+              "definitionHash": "7036e1259670af4291e431b8f420dacad04958f6ea5ebb06c2b9b4ccf2378941"
+            },
+            "avg_amount": {
+              "status": "none",
+              "watermark": "2026-03-15T03:00:00Z",
+              "definitionHash": "d9d3325cc4ee8901544bc7222aaee2ac695ab0a3b71b89070a571a01e62303ac"
+            }
+          }
+        },
+        "frequencyExecuted": [],
+        "decidedAt": "2026-03-15T04:00:00Z"
+      },
+      "expect": {
+        "status": "done",
+        "result": {
+          "protocolVersion": 1,
+          "setVersion": "23f81d48712ae42300e5c5ec819b3e7426b2ae969f478fc936326982921dbe33",
+          "eventCode": "publish",
+          "eventId": "evt-1",
+          "decidedAt": "2026-03-15T04:00:00Z",
+          "hit": true,
+          "decision": "PASS",
+          "labels": [
+            "AGG"
+          ],
+          "incomplete": false,
+          "strategies": [
+            {
+              "code": "check_merge_max_min_avg_none",
+              "status": "online",
+              "priority": 1,
+              "conclusion": "hit",
+              "reason": null,
+              "branch": null,
+              "outputs": {
+                "labels": [
+                  "AGG"
+                ],
+                "decision": "PASS",
+                "interrupt": false
+              },
+              "trace": {
+                "type": "condition",
+                "report": {
+                  "schemaVersion": 1,
+                  "matched": true,
+                  "trace": {
+                    "kind": "group",
+                    "path": [],
+                    "combinator": "and",
+                    "negated": false,
+                    "status": "matched",
+                    "rawMatched": true,
+                    "children": [
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          0
+                        ],
+                        "field": "max_amount",
+                        "label": "max_amount",
+                        "dataType": "number",
+                        "operator": "=",
+                        "valueSource": "value",
+                        "value": 10,
+                        "status": "matched",
+                        "operands": {
+                          "actual": 10,
+                          "expected": 10
+                        }
+                      },
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          1
+                        ],
+                        "field": "min_created",
+                        "label": "min_created",
+                        "dataType": "datetime",
+                        "operator": "=",
+                        "valueSource": "value",
+                        "value": "2026-03-15T08:30:00+08:00",
+                        "status": "matched",
+                        "operands": {
+                          "actual": "2026-03-15T08:30:00+08:00",
+                          "expected": "2026-03-15T08:30:00+08:00"
+                        }
+                      },
+                      {
+                        "kind": "rule",
+                        "path": [
+                          "rules",
+                          2
+                        ],
+                        "field": "avg_amount",
+                        "label": "avg_amount",
+                        "dataType": "number",
+                        "operator": "=",
+                        "valueSource": "value",
+                        "value": 10,
+                        "status": "matched",
+                        "operands": {
+                          "actual": 10.0,
+                          "expected": 10
+                        }
+                      }
+                    ]
+                  },
+                  "decisiveRules": [
+                    {
+                      "path": [
+                        "rules",
+                        0
+                      ],
+                      "matched": true
+                    },
+                    {
+                      "path": [
+                        "rules",
+                        1
+                      ],
+                      "matched": true
+                    },
+                    {
+                      "path": [
+                        "rules",
+                        2
+                      ],
+                      "matched": true
+                    }
+                  ]
+                }
+              },
+              "plugin": null
+            }
+          ],
+          "variables": [
+            {
+              "code": "avg_amount",
+              "kind": "aggregate",
+              "state": "ok",
+              "reason": null,
+              "value": 10.0,
+              "watermark": "2026-03-15T03:00:00Z",
+              "merged": true
+            },
+            {
+              "code": "max_amount",
+              "kind": "aggregate",
+              "state": "ok",
+              "reason": null,
+              "value": 10,
+              "watermark": "2026-03-15T03:00:00Z",
+              "merged": true
+            },
+            {
+              "code": "min_created",
+              "kind": "aggregate",
+              "state": "ok",
+              "reason": null,
+              "value": "2026-03-15T08:30:00+08:00",
+              "watermark": "2026-03-15T03:00:00Z",
+              "merged": true
+            }
+          ],
+          "frequencyMarks": []
+        }
+      }
+    }
+  ]
+}

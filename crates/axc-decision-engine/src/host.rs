@@ -12,7 +12,9 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) const DATA_TYPES: [&str; 7] = [
     "string", "number", "boolean", "date", "datetime", "enum", "array",
 ];
-pub(crate) const AGGREGATIONS: [&str; 5] = ["count", "sum", "distinct", "last", "top_n"];
+pub(crate) const AGGREGATIONS: [&str; 8] = [
+    "count", "sum", "distinct", "last", "top_n", "max", "min", "avg",
+];
 pub(crate) const NATURAL_UNITS: [&str; 6] = ["hour", "day", "week", "month", "quarter", "year"];
 const FIELD_RULE: &str = r"^[A-Za-z_][A-Za-z0-9_]*$";
 
@@ -553,8 +555,10 @@ fn validate_aggregations(aggregations: &Value, issues: &mut Issues) {
                     issues.push(issue1("targetType", target_path, "expected", json!("null")));
                 }
             } else if let Some(values) = array(target_types, &target_path, issues) {
-                let allowed: &[&str] = if name == "sum" {
+                let allowed: &[&str] = if name == "sum" || name == "avg" {
                     &["number"]
+                } else if name == "max" || name == "min" {
+                    &["number", "date", "datetime"]
                 } else if name == "distinct" || name == "last" {
                     &["string", "number", "boolean", "date", "datetime", "enum"]
                 } else {
@@ -571,7 +575,7 @@ fn validate_aggregations(aggregations: &Value, issues: &mut Issues) {
                         invalid = true;
                     }
                 }
-                if name == "sum" && names != ["number"] {
+                if (name == "sum" || name == "avg") && names != ["number"] {
                     invalid = true;
                 }
                 if invalid {
@@ -1251,7 +1255,6 @@ mod descriptor_tests {
         ));
     }
 }
-
 
 fn visit_cycles(
     node: &str,

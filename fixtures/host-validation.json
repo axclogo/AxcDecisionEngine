@@ -2574,7 +2574,7 @@
             "max": 10
           }
         },
-        "avg": {
+        "median": {
           "label": "Count",
           "targetTypes": null,
           "unbounded": false,
@@ -2681,10 +2681,10 @@
         "code": "unknownAggregation",
         "path": [
           "aggregations",
-          "avg"
+          "median"
         ],
         "params": {
-          "value": "avg"
+          "value": "median"
         }
       }
     ]
@@ -5624,6 +5624,549 @@
         ],
         "params": {
           "expected": "object"
+        }
+      }
+    ]
+  },
+  {
+    "name": "max-min-target-types",
+    "host": {
+      "protocolVersion": 1,
+      "timezone": "Asia/Shanghai",
+      "fields": {
+        "id": {
+          "label": "ID",
+          "dataType": "string"
+        },
+        "user_id": {
+          "label": "User",
+          "dataType": "string"
+        },
+        "region": {
+          "label": "Region",
+          "dataType": "enum",
+          "options": [
+            "CN",
+            "US"
+          ]
+        },
+        "amount": {
+          "label": "Amount",
+          "dataType": "number"
+        },
+        "enabled": {
+          "label": "Enabled",
+          "dataType": "boolean"
+        },
+        "created_at": {
+          "label": "Created",
+          "dataType": "datetime"
+        },
+        "event_date": {
+          "label": "Event date",
+          "dataType": "date"
+        },
+        "item": {
+          "label": "Item",
+          "dataType": "enum",
+          "options": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "min_score": {
+          "label": "Minimum score",
+          "dataType": "number"
+        },
+        "tags": {
+          "label": "Tags",
+          "dataType": "array"
+        }
+      },
+      "events": {
+        "publish": {
+          "label": "Publish",
+          "fields": [
+            "id",
+            "user_id",
+            "region",
+            "amount",
+            "enabled",
+            "created_at",
+            "event_date",
+            "item",
+            "min_score",
+            "tags"
+          ]
+        },
+        "login": {
+          "label": "Login",
+          "fields": [
+            "id",
+            "user_id",
+            "region",
+            "enabled",
+            "created_at"
+          ]
+        }
+      },
+      "aggregations": {
+        "count": {
+          "label": "Count",
+          "targetTypes": null,
+          "unbounded": false,
+          "output": "number"
+        },
+        "sum": {
+          "label": "Sum",
+          "targetTypes": [
+            "number"
+          ],
+          "unbounded": true,
+          "output": "number"
+        },
+        "distinct": {
+          "label": "Distinct",
+          "targetTypes": [
+            "string",
+            "enum"
+          ],
+          "unbounded": true,
+          "output": "number"
+        },
+        "last": {
+          "label": "Last",
+          "targetTypes": [
+            "string",
+            "enum",
+            "number",
+            "boolean",
+            "date",
+            "datetime"
+          ],
+          "unbounded": true,
+          "output": "target"
+        },
+        "top_n": {
+          "label": "Top N",
+          "targetTypes": [
+            "string",
+            "enum"
+          ],
+          "unbounded": true,
+          "output": "array",
+          "topN": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        "max": {
+          "label": "Max",
+          "targetTypes": [
+            "string"
+          ],
+          "unbounded": true,
+          "output": "target"
+        },
+        "min": {
+          "label": "Min",
+          "targetTypes": [
+            "number",
+            "date",
+            "datetime"
+          ],
+          "unbounded": true,
+          "output": "target"
+        },
+        "avg": {
+          "label": "Average",
+          "targetTypes": [
+            "number"
+          ],
+          "unbounded": true,
+          "output": "number"
+        }
+      },
+      "providers": {
+        "risk_list": {
+          "label": "Risk list",
+          "config": [
+            {
+              "key": "source",
+              "label": "Source",
+              "options": [
+                "manual",
+                "import"
+              ]
+            }
+          ],
+          "outputType": {
+            "type": "string"
+          }
+        },
+        "score_source": {
+          "label": "Score source",
+          "config": [
+            {
+              "key": "source",
+              "label": "Source",
+              "options": [
+                "manual",
+                "import"
+              ]
+            }
+          ],
+          "outputType": {
+            "type": "number"
+          }
+        }
+      },
+      "expression": {
+        "functions": [
+          "size",
+          "int",
+          "double",
+          "string"
+        ],
+        "methods": [
+          "contains",
+          "startsWith",
+          "endsWith",
+          "matches",
+          "size"
+        ]
+      },
+      "channels": [
+        {
+          "id": "fast",
+          "label": "Fast",
+          "lag": {
+            "count": 1,
+            "unit": "second"
+          }
+        },
+        {
+          "id": "hourly",
+          "label": "Hourly",
+          "lag": {
+            "count": 1,
+            "unit": "hour"
+          }
+        },
+        {
+          "id": "daily",
+          "label": "Daily",
+          "lag": {
+            "count": 1,
+            "unit": "day"
+          }
+        }
+      ],
+      "decisionLevels": [
+        {
+          "id": "REJECT",
+          "label": "Reject"
+        },
+        {
+          "id": "PENDING",
+          "label": "Pending"
+        },
+        {
+          "id": "PASS",
+          "label": "Pass"
+        }
+      ],
+      "labelRule": {
+        "pattern": "^[A-Z][A-Z0-9_]*$",
+        "maxLength": 32,
+        "maxCount": 10
+      }
+    },
+    "issues": [
+      {
+        "code": "targetType",
+        "path": [
+          "aggregations",
+          "max",
+          "targetTypes"
+        ],
+        "params": {
+          "expected": "number|date|datetime"
+        }
+      }
+    ]
+  },
+  {
+    "name": "avg-target-types-exact",
+    "host": {
+      "protocolVersion": 1,
+      "timezone": "Asia/Shanghai",
+      "fields": {
+        "id": {
+          "label": "ID",
+          "dataType": "string"
+        },
+        "user_id": {
+          "label": "User",
+          "dataType": "string"
+        },
+        "region": {
+          "label": "Region",
+          "dataType": "enum",
+          "options": [
+            "CN",
+            "US"
+          ]
+        },
+        "amount": {
+          "label": "Amount",
+          "dataType": "number"
+        },
+        "enabled": {
+          "label": "Enabled",
+          "dataType": "boolean"
+        },
+        "created_at": {
+          "label": "Created",
+          "dataType": "datetime"
+        },
+        "event_date": {
+          "label": "Event date",
+          "dataType": "date"
+        },
+        "item": {
+          "label": "Item",
+          "dataType": "enum",
+          "options": [
+            "a",
+            "b",
+            "c",
+            "d"
+          ]
+        },
+        "min_score": {
+          "label": "Minimum score",
+          "dataType": "number"
+        },
+        "tags": {
+          "label": "Tags",
+          "dataType": "array"
+        }
+      },
+      "events": {
+        "publish": {
+          "label": "Publish",
+          "fields": [
+            "id",
+            "user_id",
+            "region",
+            "amount",
+            "enabled",
+            "created_at",
+            "event_date",
+            "item",
+            "min_score",
+            "tags"
+          ]
+        },
+        "login": {
+          "label": "Login",
+          "fields": [
+            "id",
+            "user_id",
+            "region",
+            "enabled",
+            "created_at"
+          ]
+        }
+      },
+      "aggregations": {
+        "count": {
+          "label": "Count",
+          "targetTypes": null,
+          "unbounded": false,
+          "output": "number"
+        },
+        "sum": {
+          "label": "Sum",
+          "targetTypes": [
+            "number"
+          ],
+          "unbounded": true,
+          "output": "number"
+        },
+        "distinct": {
+          "label": "Distinct",
+          "targetTypes": [
+            "string",
+            "enum"
+          ],
+          "unbounded": true,
+          "output": "number"
+        },
+        "last": {
+          "label": "Last",
+          "targetTypes": [
+            "string",
+            "enum",
+            "number",
+            "boolean",
+            "date",
+            "datetime"
+          ],
+          "unbounded": true,
+          "output": "target"
+        },
+        "top_n": {
+          "label": "Top N",
+          "targetTypes": [
+            "string",
+            "enum"
+          ],
+          "unbounded": true,
+          "output": "array",
+          "topN": {
+            "min": 1,
+            "max": 10
+          }
+        },
+        "max": {
+          "label": "Max",
+          "targetTypes": [
+            "number",
+            "date",
+            "datetime"
+          ],
+          "unbounded": true,
+          "output": "target"
+        },
+        "min": {
+          "label": "Min",
+          "targetTypes": [
+            "number",
+            "date",
+            "datetime"
+          ],
+          "unbounded": true,
+          "output": "target"
+        },
+        "avg": {
+          "label": "Average",
+          "targetTypes": [
+            "number",
+            "date"
+          ],
+          "unbounded": true,
+          "output": "number"
+        }
+      },
+      "providers": {
+        "risk_list": {
+          "label": "Risk list",
+          "config": [
+            {
+              "key": "source",
+              "label": "Source",
+              "options": [
+                "manual",
+                "import"
+              ]
+            }
+          ],
+          "outputType": {
+            "type": "string"
+          }
+        },
+        "score_source": {
+          "label": "Score source",
+          "config": [
+            {
+              "key": "source",
+              "label": "Source",
+              "options": [
+                "manual",
+                "import"
+              ]
+            }
+          ],
+          "outputType": {
+            "type": "number"
+          }
+        }
+      },
+      "expression": {
+        "functions": [
+          "size",
+          "int",
+          "double",
+          "string"
+        ],
+        "methods": [
+          "contains",
+          "startsWith",
+          "endsWith",
+          "matches",
+          "size"
+        ]
+      },
+      "channels": [
+        {
+          "id": "fast",
+          "label": "Fast",
+          "lag": {
+            "count": 1,
+            "unit": "second"
+          }
+        },
+        {
+          "id": "hourly",
+          "label": "Hourly",
+          "lag": {
+            "count": 1,
+            "unit": "hour"
+          }
+        },
+        {
+          "id": "daily",
+          "label": "Daily",
+          "lag": {
+            "count": 1,
+            "unit": "day"
+          }
+        }
+      ],
+      "decisionLevels": [
+        {
+          "id": "REJECT",
+          "label": "Reject"
+        },
+        {
+          "id": "PENDING",
+          "label": "Pending"
+        },
+        {
+          "id": "PASS",
+          "label": "Pass"
+        }
+      ],
+      "labelRule": {
+        "pattern": "^[A-Z][A-Z0-9_]*$",
+        "maxLength": 32,
+        "maxCount": 10
+      }
+    },
+    "issues": [
+      {
+        "code": "targetType",
+        "path": [
+          "aggregations",
+          "avg",
+          "targetTypes"
+        ],
+        "params": {
+          "expected": "number"
         }
       }
     ]

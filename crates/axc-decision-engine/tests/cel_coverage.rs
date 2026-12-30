@@ -66,14 +66,17 @@ fn call_whitelist_rejects_unknown_functions_and_validates_nested_nodes() {
             "{expression}"
         );
     }
-    // Map and struct key/value nodes are also validated recursively.
-    for expression in [
-        "{'x': size(x)}",
-        "{x.startsWith('a'): true}",
-        "S{field: x.startsWith('a')}",
-    ] {
+    // Map key/value nodes are also validated recursively.
+    for expression in ["{'x': size(x)}", "{x.startsWith('a'): true}"] {
         assert!(expression_references(expression, &h, &["x".into()]).is_ok());
     }
+    // Message construction cannot be evaluated, so it is rejected while editing.
+    let issues = expression_issues("S{field: x.startsWith('a')}", &h, &["x".into()]);
+    assert_eq!(issues[0]["code"], "expressionSyntax");
+    assert_eq!(
+        issues[0]["params"]["detail"],
+        "message construction 'S' is not supported"
+    );
     for expression in [
         "{'x': unknown(x)}",
         "{x.startsWith('a'): unknown()}",
@@ -106,10 +109,7 @@ fn all_macros_and_bound_reference_forms() {
         "{expression}"
     );
     assert!(expression_references("rows.exists_one(x, x > 0)", &h, &known).is_ok());
-    assert_eq!(
-        expression_references("S{field: rows.name}", &h, &["rows.name".into()]).unwrap(),
-        vec!["rows.name"]
-    );
+    assert!(expression_references("S{field: rows.name}", &h, &["rows.name".into()]).is_err());
     assert_eq!(
         expression_references("{rows.name: 1}", &h, &["rows.name".into()]).unwrap(),
         vec!["rows.name"]

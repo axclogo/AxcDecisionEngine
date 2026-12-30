@@ -125,6 +125,14 @@ fn function_scope_schema(
     properties.insert("function".into(), json!({"const": function}));
     let capability = &host["aggregations"][function];
     let takes_target = capability["targetTypes"].is_array();
+    if let Some(types) = capability["targetTypes"].as_array() {
+        let targets = fields
+            .iter()
+            .filter(|field| types.contains(&host["fields"][field.as_str()]["dataType"]))
+            .cloned()
+            .collect::<Vec<_>>();
+        properties.insert("target".into(), string_enum(&targets));
+    }
     let mut required = json!(["events", "precondition", "groupBy", "function"]);
     let mut rules = Vec::new();
     if takes_target {

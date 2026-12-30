@@ -13,7 +13,7 @@ clippy:
 	$(CARGO) clippy -p axc-decision-engine --all-targets --features quickjs -- -D warnings
 coverage:
 	mkdir -p target/coverage
-	CARGO_TARGET_DIR=target/coverage-repro $(CARGO) llvm-cov -p axc-decision-engine --features quickjs --lcov --output-path target/coverage/lcov.info --fail-under-lines 98 -- --test-threads=1
+	CARGO_TARGET_DIR=target/coverage-repro $(CARGO) llvm-cov -p axc-decision-engine --features quickjs --lcov --output-path target/coverage/lcov.info --ignore-filename-regex "/vendor/" --fail-under-lines 98 -- --test-threads=1
 python:
 	uvx maturin build --release --interpreter python3.13 --out dist/wheels
 wasm:

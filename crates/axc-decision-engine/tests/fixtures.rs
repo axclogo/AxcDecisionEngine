@@ -652,15 +652,16 @@ fn trend_algorithm_fixtures() {
 
 #[test]
 fn variable_test_fixtures() {
-    let host = load(fixture_dir().join("host.json"));
+    let default_host = load(fixture_dir().join("host.json"));
     for case in load(fixture_dir().join("tests.json"))
         .as_array()
         .expect("test cases")
     {
         let name = case["name"].as_str().expect("variable test name");
+        let host = case.get("host").unwrap_or(&default_host);
         let stubs = ScriptStubs::new(case.get("scriptStubs"), &json!([case["def"].clone()]));
         let runtime = stubs.as_ref().map(|s| s as &dyn ScriptRuntime);
-        let actual = run_variable_tests(&case["def"], &host, &json!([]), runtime)
+        let actual = run_variable_tests(&case["def"], host, &json!([]), runtime)
             .unwrap_or_else(|error| panic!("{name}: {error}"));
         if let Some(stubs) = &stubs {
             stubs.assert_consumed(name);

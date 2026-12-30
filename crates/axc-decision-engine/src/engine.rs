@@ -1716,7 +1716,10 @@ impl Execution<'_> {
                 return Ok(self.source_failure(code, "definitionMismatch", watermark));
             }
             let none_ok = kind == "aggregate"
-                && def["spec"]["function"] == "last"
+                && matches!(
+                    def["spec"]["function"].as_str(),
+                    Some("last" | "max" | "min" | "avg")
+                )
                 && raw["status"] == "none"
                 && raw["watermark"].is_string()
                 && raw.as_object().is_some_and(|m| {
@@ -1778,7 +1781,9 @@ impl Execution<'_> {
                     return Ok(self.source_failure(code, "incompletePeriod", watermark));
                 }
             }
-            let mut value = if kind == "aggregate" {
+            let mut value = if kind == "aggregate" && def["spec"]["function"] == "avg" {
+                average(&raw)
+            } else if kind == "aggregate" {
                 raw["value"].clone()
             } else if matches!(def["spec"]["algorithm"].as_str(), Some("mom" | "yoy")) {
                 json!({"current":raw["current"],"previous":raw["previous"]})
@@ -1787,7 +1792,7 @@ impl Execution<'_> {
             };
             let mut status = "ok";
             let mut reason = Value::Null;
-            if kind == "aggregate" && def["spec"]["function"] == "last" && raw["status"] == "none" {
+            if kind == "aggregate" && raw["status"] == "none" {
                 status = "null";
                 value = Value::Null;
             }
@@ -1804,12 +1809,21 @@ impl Execution<'_> {
             }
             if matches!(
                 function.as_str(),
-                Some("sum" | "distinct" | "last" | "top_n")
+                Some("sum" | "distinct" | "last" | "top_n" | "max" | "min" | "avg")
             ) && record
                 .get(spec["target"].as_str().unwrap_or(""))
                 .is_none_or(Value::is_null)
             {
                 merged = false;
+            }
+            if merged
+                && kind == "aggregate"
+                && matches!(function.as_str(), Some("max" | "min" | "avg"))
+                && record
+                    .get(spec["target"].as_str().unwrap_or(""))
+                    .is_some_and(|current| !value_matches_type(current, &expected))
+            {
+                return Ok(self.source_failure(code, "typeMismatch", watermark));
             }
             if merged {
                 if status == "null" {
@@ -3064,7 +3078,9 @@ fn field_type(host: &Value, field: &str) -> Value {
 }
 fn aggregate_output_type(def: &Value, context: &Context) -> Value {
     match def["spec"]["function"].as_str() {
-        Some("last") => field_type(&context.host, def["spec"]["target"].as_str().unwrap_or("")),
+        Some("last" | "max" | "min") => {
+            field_type(&context.host, def["spec"]["target"].as_str().unwrap_or(""))
+        }
         Some("top_n") => json!({"type":"array"}),
         _ => json!({"type":"number"}),
     }
@@ -3073,7 +3089,10 @@ fn aggregate_shape_ok(raw: &Value, def: &Value, output: &Value, _context: &Conte
     if raw["status"] != "ok" {
         return false;
     }
-    let value_ok = if def["spec"]["function"] == "top_n" {
+    let value_ok = if def["spec"]["function"] == "avg" {
+        // An average cannot absorb the current event without its parts.
+        raw["sum"].is_number() && integer(&raw["count"]).is_some_and(|n| n >= 1)
+    } else if def["spec"]["function"] == "top_n" {
         raw["value"].as_array().is_some_and(|items| {
             items.iter().all(|item| {
                 item.is_object()
@@ -3114,10 +3133,7 @@ fn current_counts(
             return false;
         }
     }
-    if !precondition_matches(&spec["precondition"], def, context, record) {
-        return false;
-    }
-    true
+    precondition_matches(&spec["precondition"], def, context, record)
 }
 fn precondition_matches(
     condition: &Value,
@@ -3199,6 +3215,23 @@ fn merge_aggregate(value: Value, raw: &Value, def: &Value, record: &Map<String, 
                 target
             }
         }
+        // The caller only merges when the current target is present.
+        "max" | "min" => {
+            let wanted = if function == "max" {
+                Ordering::Greater
+            } else {
+                Ordering::Less
+            };
+            if value.is_null() || compare_values(&target, &value) == wanted {
+                target
+            } else {
+                value
+            }
+        }
+        "avg" => {
+            let sum = raw["sum"].as_f64().unwrap_or(0.0) + target.as_f64().unwrap_or(0.0);
+            json!(sum / (raw["count"].as_f64().unwrap_or(0.0) + 1.0))
+        }
         "top_n" => {
             let mut counts = BTreeMap::new();
             if let Some(items) = value.as_array() {
@@ -3230,6 +3263,26 @@ fn merge_aggregate(value: Value, raw: &Value, def: &Value, record: &Map<String, 
         }
         _ => value,
     }
+}
+/// Average of an `avg` snapshot's `sum`/`count`; `none` snapshots have no value.
+fn average(raw: &Value) -> Value {
+    match (raw["sum"].as_f64(), raw["count"].as_f64()) {
+        (Some(sum), Some(count)) if count >= 1.0 => json!(sum / count),
+        _ => Value::Null,
+    }
+}
+/// Orders two values of the same validated number/date/datetime type.
+/// Datetimes compare as instants, so differing offsets order correctly.
+fn compare_values(a: &Value, b: &Value) -> Ordering {
+    if let (Some(a), Some(b)) = (a.as_str(), b.as_str()) {
+        return match (parse_datetime(a), parse_datetime(b)) {
+            (Some(a), Some(b)) => a.cmp(&b),
+            _ => a.cmp(b),
+        };
+    }
+    a.as_f64()
+        .partial_cmp(&b.as_f64())
+        .unwrap_or(Ordering::Equal)
 }
 fn top_n_output(value: Value, def: &Value) -> Value {
     let n = integer(&def["spec"]["topN"]).unwrap_or(i64::MAX) as usize;

@@ -30,7 +30,7 @@ export type VariableSpec = {
   kind: "aggregate" | "trend" | "lookup" | "expression" | "script"; spec: JsonObject;
 };
 export type AggregateSpec = {
-  events: string[]; precondition: Condition | null; groupBy: string[]; function: "count" | "sum" | "distinct" | "last" | "top_n";
+  events: string[]; precondition: Condition | null; groupBy: string[]; function: "count" | "sum" | "distinct" | "last" | "top_n" | "max" | "min" | "avg";
   target?: string; topN?: number;
   window: { type: "near"; count: number; unit: TimeUnit } | { type: "current" | "previous"; count: 1; unit: NaturalUnit } | { type: "unbounded" };
   maxLag: Duration | null;

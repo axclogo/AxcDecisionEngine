@@ -1162,10 +1162,10 @@ pub fn output_type(def: &Value, host: &Value) -> Result<Value, EngineError> {
     let spec = &def["spec"];
     match def["kind"].as_str() {
         Some("aggregate") => match spec["function"].as_str() {
-            Some("count" | "sum" | "distinct") => Ok(json!({"type": "number"})),
-            Some("last") => {
+            Some("count" | "sum" | "distinct" | "avg") => Ok(json!({"type": "number"})),
+            Some("last" | "max" | "min") => {
                 let field = spec["target"].as_str().ok_or_else(|| {
-                    EngineError::input("definitionsInvalid", "last aggregate has no target")
+                    EngineError::input("definitionsInvalid", "aggregate has no target")
                 })?;
                 let mut result = json!({"type": host["fields"][field]["dataType"]});
                 if let Some(options) = host["fields"][field].get("options") {

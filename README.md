@@ -26,7 +26,7 @@ make clippy
 make coverage   # 行覆盖不低于 98%
 make python     # maturin wheel → dist/wheels，自动包含类型存根与 py.typed
 make wasm       # bundler/web/node → dist/package
-make smoke      # 三端 fixture、Python/WASM JCS 逐字节比较、npm 干净安装
+make smoke      # 三端 fixture、Python/WASM JCS 逐字节比较、npm 干净安装后加载 node/web/bundler 入口与 web 类型
 npm install
 npm run schema  # Ajv 2020-12 元模式与合法 fixture 实例校验
 npm run types   # TypeScript 声明消费检查
@@ -65,7 +65,7 @@ const compiled = compile(set, host, variables).compiled;
 const step = decide(compiled, input); // 普通 JS 对象，不是 JSON 字符串
 ```
 
-也提供 `@axclogo/decision-engine/web` 与 `/node` 入口及 TypeScript 声明。三个 target 和 npm 包根入口都导出 `PROTOCOL_VERSION`、`PROTOCOL_CONSTANTS`。脚本回调为可选同步 JS 函数；WASM 不包含 QuickJS。
+也提供 `@axclogo/decision-engine/web` 与 `/node` 入口及 TypeScript 声明。三个 target 和 npm 包根入口都导出 `PROTOCOL_VERSION`、`PROTOCOL_CONSTANTS`（构建时写入的字面量，导入即可读取）。`/web` 入口须先初始化再调用引擎函数：`await initEngine()`（默认导出）或 `initSync({ module })`。脚本回调为可选同步 JS 函数；WASM 不包含 QuickJS。
 
 引擎错误抛出 `Error` 实例，带 `kind`、`code`、`detail` 属性，`message` 是载荷 JSON 文本。
 
@@ -79,6 +79,24 @@ const step = decide(compiled, input); // 普通 JS 对象，不是 JSON 字符�
 - 部分多变量宏的绑定行为与标准不一致。
 
 引擎不重写解释器；语法、引用和宿主函数/方法白名单由编译层检查，运算类型错误在运行时报告。
+
+## 统计方式
+宿主在 `aggregations` 中声明可用的统计方式，引擎支持以下八种：
+
+| 名称 | 可统计字段类型 | 输出 | 快照 `status: "ok"` 时的取值字段 | 合并当前事件 |
+| --- | --- | --- | --- | --- |
+| `count` | 无目标字段 | number | `value` | 加 1 |
+| `sum` | number | number | `value` | 加当前值 |
+| `distinct` | string/number/boolean/date/datetime/enum | number | `value`、`currentSeen` | `currentSeen` 为 false 时加 1 |
+| `last` | string/number/boolean/date/datetime/enum | 与字段同类型 | `value` | 取当前值 |
+| `top_n` | string/boolean/date/datetime/enum | array | `value`、`currentCount` | 当前值计数加 1 后重排 |
+| `max` / `min` | number/date/datetime | 与字段同类型 | `value` | 与当前值比较；datetime 按时刻比较，与时区偏移写法无关 |
+| `avg` | number | number | `sum`、`count`（整数，≥1） | `(sum + 当前值) / (count + 1)` |
+
+- `last`、`max`、`min`、`avg` 的窗口内没有记录时，快照传 `{"status":"none","watermark","definitionHash"}`。合并了当前事件则输出当前值，否则变量为 `null`。
+- `avg` 的快照不传均值：只有均值无法把当前事件并进去。
+- 当前事件的目标字段为 `null` 时不合并。`max`、`min`、`avg` 的当前值与字段类型不符时，变量失败，原因为 `typeMismatch`。
+- 趋势只支持 `count`、`sum`、`distinct`；其余统计方式用于趋势时报 `trendNeedsNumber`。
 
 ## Fixtures 与扩展字段
 

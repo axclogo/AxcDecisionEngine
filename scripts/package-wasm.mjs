@@ -24,7 +24,7 @@ for (const target of ["web", "node"]) {
     copyFileSync(new URL(`${target}/${file}`, source), new URL(`${target}/${file}`, base));
   writeFileSync(new URL(`${target}/package.json`, base), JSON.stringify({ type: target === "web" ? "module" : "commonjs", main: "axc_decision_engine_wasm.js", types: "axc_decision_engine_wasm.d.ts" }, null, 2) + "\n");
 }
-for (const file of ["axc_decision_engine_wasm.js", "axc_decision_engine_wasm.d.ts", "axc_decision_engine_wasm_bg.wasm"])
+for (const file of ["axc_decision_engine_wasm.js", "axc_decision_engine_wasm_bg.js", "axc_decision_engine_wasm.d.ts", "axc_decision_engine_wasm_bg.wasm"])
   copyFileSync(new URL(`bundler/${file}`, source), new URL(file, base));
 copyFileSync(new URL("../LICENSE", import.meta.url), new URL("LICENSE", base));
 copyFileSync(new URL("../README.md", import.meta.url), new URL("README.md", base));

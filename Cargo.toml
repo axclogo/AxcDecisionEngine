@@ -1,6 +1,7 @@
 [workspace]
 members = ["crates/axc-decision-engine", "crates/axc-decision-engine-python", "crates/axc-decision-engine-wasm"]
 resolver = "2"
+exclude = ["vendor"]
 
 [workspace.package]
 version = "1.0.0"
@@ -34,3 +35,8 @@ strip = false
 
 [profile.release.package.axc-decision-engine-python]
 strip = false
+[patch.crates-io]
+# Upstream 0.10 releases panic on some user input, which aborts the WASM build.
+# See vendor/PATCHED.md.
+cel-parser = { path = "vendor/cel-parser" }
+cel-interpreter = { path = "vendor/cel-interpreter" }

@@ -38,23 +38,8 @@ fn names(host: &Value, key: &str) -> BTreeSet<String> {
 }
 
 fn parse(expression: &str) -> Result<IdedExpr, EngineError> {
-    let trimmed = expression.trim_end();
-    let incomplete = !trimmed.contains("//")
-        && !trimmed.contains("/*")
-        && (trimmed.ends_with([
-            '+', '-', '*', '/', '%', '!', '&', '|', '?', ':', ',', '.', '(', '[', '{',
-        ]) || trimmed
-            .rsplit(|character: char| !(character.is_ascii_alphanumeric() || character == '_'))
-            .next()
-            .is_some_and(|word| matches!(word, "and" | "or" | "in")));
-    if incomplete {
-        return Err(EngineError::input(
-            "definitionsInvalid",
-            "CEL parse error: incomplete expression",
-        ));
-    }
-    std::panic::catch_unwind(|| Parser::new().parse(expression))
-        .map_err(|_| EngineError::input("definitionsInvalid", "CEL parse error: parser panic"))?
+    Parser::new()
+        .parse(expression)
         .map_err(|e| EngineError::input("definitionsInvalid", format!("CEL parse error: {e}")))
 }
 
@@ -230,18 +215,17 @@ fn validate_ast_calls(
                 }
             }
         }
+        // Message construction (`Type{field: value}`) has no JSON equivalent and the
+        // interpreter cannot evaluate it, so it is rejected while editing.
         Expr::Struct(s) => {
-            for entry in &s.entries {
-                match &entry.expr {
-                    cel_parser::ast::EntryExpr::MapEntry(e) => {
-                        validate_ast_calls(&e.key, global, methods)?;
-                        validate_ast_calls(&e.value, global, methods)?;
-                    }
-                    cel_parser::ast::EntryExpr::StructField(e) => {
-                        validate_ast_calls(&e.value, global, methods)?
-                    }
-                }
-            }
+            return Err(EngineError::input(
+                "definitionsInvalid",
+                canonical_json(&json!([issue(
+                    "expressionSyntax",
+                    vec![],
+                    json!({"detail": format!("message construction '{}' is not supported", s.type_name)}),
+                )])),
+            ));
         }
         Expr::Comprehension(c) => {
             validate_ast_calls(&c.iter_range, global, methods)?;
@@ -608,14 +592,12 @@ pub fn evaluate_expression_value(
         .map(|o| o.keys().cloned().collect::<Vec<_>>())
         .unwrap_or_default();
     expression_references(expression, host, &known).map_err(|e| e.detail)?;
-    let program = std::panic::catch_unwind(|| Program::compile(expression))
-        .map_err(|_| "CEL compile error: parser panic".to_string())?
-        .map_err(|e| e.to_string())?;
+    // The vendored CEL crates return errors instead of panicking (vendor/PATCHED.md):
+    // a panic would abort the WASM build, so it must not be caught only natively.
+    let program = Program::compile(expression).map_err(|e| e.to_string())?;
     let ctx = configured_context(host, input)?;
-    // Some upstream CEL value combinations reach `todo!()` instead of a typed
-    // execution error. User expressions must never crash the host process.
-    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| program.execute(&ctx)))
-        .map_err(|_| "CEL runtime panic".to_string())?
+    let result = program
+        .execute(&ctx)
         .map_err(|e: ExecutionError| e.to_string())?;
     cel_to_json(&result)
 }
@@ -820,12 +802,17 @@ mod private_regression_tests {
         let host = json!({"expression":{"functions":["size"],"methods":["size","all"]}});
         let global = names(&host, "functions");
         let methods = names(&host, "methods");
-        for expression in ["Test{a: size('x')}", "{'a': size('x')}"] {
-            let ast = parse(expression).unwrap();
-            validate_ast_calls(&ast, &global, &methods).unwrap();
-            let mut refs = BTreeSet::new();
-            collect_references(&ast, &BTreeSet::new(), &mut BTreeSet::new(), &mut refs).unwrap();
-        }
+        let ast = parse("{'a': size('x')}").unwrap();
+        validate_ast_calls(&ast, &global, &methods).unwrap();
+        let mut refs = BTreeSet::new();
+        collect_references(&ast, &BTreeSet::new(), &mut BTreeSet::new(), &mut refs).unwrap();
+        let message = parse("Test{a: size('x')}").unwrap();
+        let error = validate_ast_calls(&message, &global, &methods).unwrap_err();
+        assert!(
+            error
+                .detail
+                .contains("message construction 'Test' is not supported")
+        );
         let ast = parse("{'a':1}.all(k, v, k == 'a')").unwrap();
         validate_ast_calls(&ast, &global, &methods).unwrap();
         assert!(
@@ -878,16 +865,20 @@ mod private_regression_tests {
         }));
         let global = BTreeSet::new();
         let methods = BTreeSet::new();
+        let message = node(Expr::Struct(StructExpr {
+            type_name: "T".into(),
+            entries: vec![map_entry.clone(), struct_field.clone()],
+        }));
+        assert!(validate_ast_calls(&message, &global, &methods).is_err());
         for ast in [
             node(Expr::Map(MapExpr {
                 entries: vec![map_entry.clone(), struct_field.clone()],
             })),
-            node(Expr::Struct(StructExpr {
-                type_name: "T".into(),
-                entries: vec![map_entry, struct_field],
-            })),
+            message,
         ] {
-            validate_ast_calls(&ast, &global, &methods).unwrap();
+            if !matches!(ast.expr, Expr::Struct(_)) {
+                validate_ast_calls(&ast, &global, &methods).unwrap();
+            }
             collect_references(
                 &ast,
                 &BTreeSet::new(),

@@ -477,3 +477,22 @@ fn runtime_timeout() {
         "{outcome:?}"
     );
 }
+#[test]
+fn script_host_replies_map_status_and_round_elapsed_up() {
+    use axc_decision_engine::ScriptOutcome;
+    use serde_json::json;
+    let ok = ScriptOutcome::from_reply(&json!({"status":"ok","value":[1],"elapsedMs":1.2}));
+    assert!(matches!(ok, ScriptOutcome::Ok { ref value, elapsed_ms: 2 } if *value == json!([1])));
+    assert!(matches!(
+        ScriptOutcome::from_reply(&json!({"status":"timeout","elapsedMs":-3})),
+        ScriptOutcome::Timeout { elapsed_ms: 0 }
+    ));
+    assert!(matches!(
+        ScriptOutcome::from_reply(&json!({"status":"error","error":"boom","elapsedMs":"7"})),
+        ScriptOutcome::Error { ref error, elapsed_ms: 0 } if error == "boom"
+    ));
+    assert!(matches!(
+        ScriptOutcome::from_reply(&json!({"elapsedMs":5})),
+        ScriptOutcome::Error { ref error, elapsed_ms: 5 } if error == "script runtime error"
+    ));
+}

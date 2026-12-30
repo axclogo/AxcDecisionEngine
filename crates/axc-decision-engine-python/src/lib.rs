@@ -64,7 +64,6 @@ fn core_error(error: core::EngineError) -> PyErr {
     })
 }
 
-
 struct PyRuntime(Py<PyAny>);
 impl core::ScriptRuntime for PyRuntime {
     fn run(
